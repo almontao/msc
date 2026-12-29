@@ -1,0 +1,4116 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Defensa de Tesis — Magíster en Neurociencias | Alejandro Montenegro Taborda</title>
+  <!--
+    ==========================================================================
+    PRESENTACIÓN DE SUSTENTACIÓN DE TESIS DE MAESTRÍA (100% OFFLINE)
+    Autor: Alejandro Montenegro Taborda
+    Estética: Sistema Distill + Paleta Científica Unificada PyCortex
+    
+    ATAJOS DE TECLADO PARA LA SUSTENTACIÓN:
+      [→] / [Espacio] / [AvPág] : Siguiente diapositiva
+      [←] / [RePág]             : Diapositiva anterior
+      [F]                       : Alternar pantalla completa
+      [G]                       : Abrir cuadrícula general de diapositivas (Principales + Respaldo)
+      [N]                       : Mostrar/ocultar notas del orador y guía de tiempo (30 min)
+      [E]                       : Editar en vivo los textos marcados como [Reemplazar...]
+      [Backspace]               : Regresar de Respaldo (R1/R2) a la diapositiva principal previa
+      [1] .. [7]                : En R1 (Taller) cambia directamente entre los 7 espacios
+      [Ctrl + P]                : Exportar todas las diapositivas a PDF 16:9 de respaldo
+    ==========================================================================
+  -->
+  <style>
+    :root {
+      /* Paleta editorial Distill (heredada de index.html) */
+      --ui-accent: #04b4e0;
+      --ui-accent-dark: #0086b3;
+      --ui-accent-soft: #eef9fd;
+      --ui-text: #2c3237;
+      --ui-heading: #1e2328;
+      --ui-muted: #5c6972;
+      --ui-border: #dfe7ec;
+      --ui-surface: #f7fafc;
+      --ui-stage-bg: #ffffff;
+      --ui-backdrop: #e4ecf1;
+
+      /* Notación cromática invariante sincronizada con mapas PyCortex */
+      --sci-ctrl: #3b5975;
+      --sci-ctrl-mid: #5c7e9e;
+      --sci-ctrl-soft: #eff4f8;
+      --sci-ctrl-border: #c2d2e1;
+
+      --sci-past: #762a83;
+      --sci-past-mid: #9952a8;
+      --sci-past-soft: #f5edf7;
+      --sci-past-border: #cfaad6;
+
+      --sci-nonpast: #1b7837;
+      --sci-nonpast-mid: #329a52;
+      --sci-nonpast-soft: #ebf7ef;
+      --sci-nonpast-border: #9fd4b0;
+
+      --sci-bold: #d9482b;
+      --sci-bold-amber: #f38d58;
+      --sci-bold-soft: #fef3ef;
+      --sci-bold-border: #f3bfb2;
+
+      --font-sans: 'Poppins', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #eef4f8 0%, #d8e3eb 100%);
+      font-family: var(--font-sans);
+      color: var(--ui-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       MOTOR DE LIENZO FIJO 16:9 (1600 x 900) AUTO-ESCALADO AL PROYECTOR
+       ========================================================================== */
+    #deck-viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #deck-stage {
+      width: 1600px;
+      height: 900px;
+      background: var(--ui-stage-bg);
+      border-radius: 14px;
+      box-shadow: 0 22px 60px rgba(18, 30, 42, 0.16), 0 0 0 1px rgba(30, 35, 40, 0.08);
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+      transform: scale(var(--deck-scale, 1));
+    }
+
+    body.is-fullscreen #deck-stage {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Barra de progreso superior sutil */
+    #deck-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #edf2f6;
+      z-index: 40;
+    }
+
+    #deck-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--ui-accent-dark) 0%, var(--ui-accent) 60%, var(--sci-past) 100%);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Estructura común de cada diapositiva */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 34px 56px 58px 56px;
+      display: none;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: slideFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       CABECERAS DE DIAPOSITIVA Y MINI-MAPA SUPERIOR DEL PIPELINE
+       ========================================================================== */
+    .slide-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eaeff3;
+      flex-shrink: 0;
+    }
+
+    .section-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ui-accent-dark);
+      background: var(--ui-accent-soft);
+      border: 1px solid #cbeaf5;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .section-kicker.is-backup {
+      color: #5b1f66;
+      background: var(--sci-past-soft);
+      border-color: var(--sci-past-border);
+    }
+
+    .oe-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 99px;
+      letter-spacing: 0.03em;
+    }
+
+    .oe-badge.oe1 {
+      background: var(--sci-ctrl-soft);
+      color: var(--sci-ctrl);
+      border: 1px solid var(--sci-ctrl-border);
+    }
+
+    .oe-badge.oe2 {
+      background: var(--sci-past-soft);
+      color: var(--sci-past);
+      border: 1px solid var(--sci-past-border);
+    }
+
+    .oe-badge.oe3 {
+      background: var(--sci-bold-soft);
+      color: #b0341a;
+      border: 1px solid var(--sci-bold-border);
+    }
+
+    /* Mini-mapa horizontal de las etapas metodológicas */
+    .pipeline-minimap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f5f9fc;
+      border: 1px solid #dce6ee;
+      padding: 4px 8px;
+      border-radius: 99px;
+    }
+
+    .pm-step {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748b;
+      padding: 4px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .pm-step:hover {
+      color: var(--ui-heading);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .pm-step.is-current {
+      background: #ffffff;
+      color: var(--ui-heading);
+      border-color: #b7d4e8;
+      box-shadow: 0 1px 4px rgba(15, 30, 45, 0.08);
+      font-weight: 700;
+    }
+
+    .pm-step.is-done {
+      color: var(--sci-ctrl);
+    }
+
+    .pm-arrow {
+      color: #94a3b8;
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .slide-header-block {
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .slide-title {
+      font-size: 33px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--ui-heading);
+      margin: 0 0 6px 0;
+      letter-spacing: -0.015em;
+    }
+
+    .slide-subtitle {
+      font-size: 17.5px;
+      line-height: 1.42;
+      color: var(--ui-muted);
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       SISTEMA EDITORIAL ABIERTO DISTILL (SIN CAJAS PESADAS)
+       ========================================================================== */
+    .ed-cols-2 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+      position: relative;
+    }
+
+    .ed-cols-2.with-rule>div:first-child {
+      padding-right: 24px;
+      border-right: 1px solid #e5ecf1;
+      height: 100%;
+    }
+
+    .ed-cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .ed-col-rule {
+      padding-top: 16px;
+      border-top: 1px solid #e2eaf0;
+      position: relative;
+    }
+
+    .ed-col-rule::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 38px;
+      height: 2.5px;
+      background: var(--ui-accent-dark);
+    }
+
+    .ed-col-rule.rule-ctrl::before {
+      background: var(--sci-ctrl);
+    }
+
+    .ed-col-rule.rule-past::before {
+      background: var(--sci-past);
+    }
+
+    .ed-col-rule.rule-nonpast::before {
+      background: var(--sci-nonpast);
+    }
+
+    .ed-col-rule.rule-bold::before {
+      background: var(--sci-bold);
+    }
+
+    .ed-num {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ui-accent-dark);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .ed-heading {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ui-heading);
+      margin: 0 0 10px 0;
+      line-height: 1.28;
+    }
+
+    .ed-text {
+      font-size: 16.5px;
+      line-height: 1.56;
+      color: var(--ui-text);
+      margin: 0;
+    }
+
+    .ed-stat-big {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ui-heading);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .ed-list {
+      margin: 10px 0 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .ed-list li {
+      font-size: 16.5px;
+      line-height: 1.52;
+      color: var(--ui-text);
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .ed-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ui-accent-dark);
+    }
+
+    .ed-quote-band {
+      border-top: 1px solid #dfe7ed;
+      border-bottom: 1px solid #dfe7ed;
+      padding: 16px 0;
+    }
+
+    /* Superficie limpia reservada solo para figuras de datos (R2 / lienzos) */
+    .card {
+      background: #ffffff;
+      border: 1px solid #e4ecf1;
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .card-kicker {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ui-accent-dark);
+      margin-bottom: 5px;
+    }
+
+    .tag-past {
+      display: inline-block;
+      background: var(--sci-past-soft);
+      color: var(--sci-past);
+      border: 1px solid var(--sci-past-border);
+      font-weight: 700;
+      font-size: 0.9em;
+      padding: 1px 8px;
+      border-radius: 5px;
+    }
+
+    .tag-nonpast {
+      display: inline-block;
+      background: var(--sci-nonpast-soft);
+      color: var(--sci-nonpast);
+      border: 1px solid var(--sci-nonpast-border);
+      font-weight: 700;
+      font-size: 0.9em;
+      padding: 1px 8px;
+      border-radius: 5px;
+    }
+
+    .tag-ctrl {
+      display: inline-block;
+      background: var(--sci-ctrl-soft);
+      color: var(--sci-ctrl);
+      border: 1px solid var(--sci-ctrl-border);
+      font-weight: 600;
+      font-size: 0.88em;
+      padding: 1px 8px;
+      border-radius: 5px;
+    }
+
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .editable-slot {
+      border-radius: 4px;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    body.edit-mode .editable-slot {
+      background-color: #fffbeb !important;
+      box-shadow: 0 0 0 2px #f59e0b !important;
+      padding: 3px 6px;
+      cursor: text;
+      outline: none;
+    }
+
+    .jump-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid #b8d8e8;
+      color: #00698f;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .jump-btn:hover {
+      background: var(--ui-accent-soft);
+      border-color: var(--ui-accent-dark);
+    }
+
+    .jump-btn.return-btn {
+      border-color: #d8b4fe;
+      color: #5b1f66;
+      background: #faf5ff;
+    }
+
+    .d-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .d-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #52606b;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .d-tab-btn.is-active {
+      background: #ffffff;
+      color: var(--ui-heading);
+      box-shadow: 0 1px 3px rgba(15, 25, 35, 0.1);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       D1: PORTADA EDITORIAL UNAL
+       ========================================================================== */
+    .cover-editorial {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.24fr 0.76fr;
+      gap: 54px;
+      align-items: center;
+    }
+
+    .cover-unal-overline {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sci-ctrl);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .cover-title-editorial {
+      font-size: 41px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: #14191f;
+      margin: 0 0 22px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-accent-rule {
+      width: 56px;
+      height: 3px;
+      background: var(--ui-accent);
+      margin-bottom: 24px;
+    }
+
+    .cover-author-name {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--ui-heading);
+      margin: 0 0 6px 0;
+    }
+
+    .cover-degree-line {
+      font-size: 16.5px;
+      color: var(--ui-muted);
+      line-height: 1.5;
+      margin: 0 0 32px 0;
+    }
+
+    .cover-degree-line strong {
+      color: var(--ui-heading);
+      font-weight: 700;
+    }
+
+    .cover-meta-footer {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e2eaf0;
+      font-size: 15.5px;
+      line-height: 1.55;
+    }
+
+    .cover-meta-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #74828c;
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       D5: NODOS INTERACTIVOS DEL DIAGRAMA TOPOLÓGICO
+       ========================================================================== */
+    .d5-node-g {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+
+    .d5-node-g:hover .d5-box {
+      stroke: var(--ui-accent-dark);
+      stroke-width: 2.2;
+    }
+
+    .d5-flow-path {
+      fill: none;
+      stroke-dasharray: 7 5;
+      animation: dashFlow 1.25s linear infinite;
+    }
+
+    /* ==========================================================================
+       D7: FILAS EDITORIALES DE LOS 7 ESPACIOS (SIN BOTONES PESADOS)
+       ========================================================================== */
+    .d7-band-row {
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #e8eef3;
+      padding: 10px 6px;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, padding-left 0.15s ease;
+    }
+
+    .d7-band-row:hover {
+      background: #f5f9fc;
+      padding-left: 12px;
+    }
+
+    .d7-band-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sci-ctrl);
+    }
+
+    .d7-band-name {
+      font-size: 15.5px;
+      color: var(--ui-heading);
+    }
+
+    .d7-band-name small {
+      color: var(--ui-muted);
+      font-size: 14px;
+      margin-left: 6px;
+    }
+
+    .d7-band-vars {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--sci-ctrl);
+    }
+
+    .d7-band-row.is-target {
+      border-top: 1.5px solid var(--sci-past-border);
+      border-bottom: 1.5px solid var(--sci-past-border);
+      background: linear-gradient(90deg, rgba(245, 237, 247, 0.55) 0%, rgba(235, 247, 239, 0.55) 100%);
+      margin-top: 6px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    /* ==========================================================================
+       D9: COREOGRAFÍA VISUAL DE MATRICES HACIA DOS COLUMNAS
+       ========================================================================== */
+    .d9-choreo-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .d9-svg-stage {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+
+    .d9-anim-g {
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       RESPALDO R1: TALLER INTERACTIVO LIMPIO
+       ========================================================================== */
+    .r1-pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .r1-pill {
+      appearance: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 99px;
+      border: 1px solid #cbd8e3;
+      background: #ffffff;
+      color: #3a4a56;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .r1-pill:hover {
+      border-color: var(--sci-ctrl);
+      color: var(--ui-heading);
+    }
+
+    .r1-pill.is-active {
+      background: var(--sci-ctrl);
+      border-color: var(--sci-ctrl);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .r1-pill.is-tense.is-active {
+      background: linear-gradient(90deg, var(--sci-past) 0%, var(--sci-nonpast) 100%);
+      border-color: var(--sci-past);
+      color: #ffffff;
+    }
+
+    .r1-workshop-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .r1-stack-panel {
+      border-right: 1px solid #e5ecf1;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .r1-stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .r1-summary-strip {
+      display: grid;
+      grid-template-columns: 1.05fr 1.2fr 1.25fr;
+      gap: 28px;
+      padding-top: 12px;
+      border-top: 1px solid #e3ebf0;
+      flex-shrink: 0;
+    }
+
+    .r1-meta-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sci-ctrl);
+      margin-bottom: 3px;
+    }
+
+    .r1-meta-card.is-tense span {
+      color: var(--sci-past);
+    }
+
+    .r1-meta-card p {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ui-text);
+      margin: 0;
+    }
+
+    #deck-footer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 46px;
+      padding: 0 56px;
+      background: rgba(248, 251, 253, 0.94);
+      border-top: 1px solid #e6eef3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ui-muted);
+      z-index: 35;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+    }
+
+    .footer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: #ffffff;
+      border: 1px solid #cfdce6;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--ui-accent-dark);
+      color: var(--ui-accent-dark);
+      background: var(--ui-accent-soft);
+    }
+
+    .ctrl-btn.is-on {
+      background: #1e2328;
+      border-color: #1e2328;
+      color: #ffffff;
+    }
+
+    #slide-counter-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ui-heading);
+      padding: 3px 10px;
+      background: #e9f0f5;
+      border-radius: 6px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Panel flotante de notas del orador (Tecla N) */
+    #speaker-notes-drawer {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: min(520px, calc(100vw - 32px));
+      background: rgba(15, 23, 34, 0.94);
+      backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 15px 18px;
+      z-index: 9000;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      font-size: 14px;
+      line-height: 1.52;
+    }
+
+    #speaker-notes-drawer[hidden] {
+      display: none !important;
+    }
+
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+    }
+
+    /* Modal de Cuadrícula de Diapositivas (Tecla G) */
+    #overview-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 34, 0.84);
+      backdrop-filter: blur(6px);
+      z-index: 9500;
+      padding: 28px 40px;
+      overflow-y: auto;
+      color: #f8fafc;
+    }
+
+    #overview-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .ov-header {
+      max-width: 1320px;
+      margin: 0 auto 18px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ov-section-title {
+      max-width: 1320px;
+      margin: 18px auto 10px auto;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+    }
+
+    .ov-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .ov-item {
+      appearance: none;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #f1f5f9;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ov-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .ov-item.is-current {
+      background: rgba(4, 180, 224, 0.22);
+      border-color: #04b4e0;
+      box-shadow: 0 0 0 2px #04b4e0;
+    }
+
+    .ov-num {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 5px;
+    }
+
+    .ov-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* Animación de conectores en el diagrama macro SVG (D5) */
+    .flow-anim-line {
+      stroke-dasharray: 8 5;
+      animation: dashFlow 1.1s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      from {
+        stroke-dashoffset: 26;
+      }
+
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .d5-col-group {
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .d5-col-group:hover .d5-lane-bg {
+      stroke-width: 2.4;
+      filter: drop-shadow(0 6px 14px rgba(15, 35, 55, 0.08));
+    }
+
+    /* ==========================================================================
+       EXPORTACIÓN LIMPIA A PDF 16:9 (CTRL + P)
+       ========================================================================== */
+    @page {
+      size: 1600px 900px;
+      margin: 0;
+    }
+
+    @media print {
+
+      html,
+      body {
+        width: 1600px;
+        height: auto;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+
+      #deck-viewport {
+        position: static !important;
+        display: block !important;
+      }
+
+      #deck-stage {
+        width: 1600px !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      #deck-progress-track,
+      #deck-footer-bar,
+      #speaker-notes-drawer,
+      #overview-backdrop {
+        display: none !important;
+      }
+
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1600px !important;
+        height: 900px !important;
+        page-break-after: always;
+        break-after: page;
+        padding-bottom: 34px !important;
+      }
+
+      .d9-seg,
+      .d9-delta-col {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="deck-viewport">
+    <div id="deck-stage">
+
+      <div id="deck-progress-track">
+        <div id="deck-progress-fill"></div>
+      </div>
+
+      <!-- ====================================================================
+           D1. PORTADA DE SUSTENTACIÓN (UNAL · INSTITUTO DE GENÉTICA)
+           ==================================================================== -->
+      <section class="slide is-active" data-slide-id="D1" data-section="Presentación"
+        data-title="Portada de sustentación">
+        <div class="cover-editorial">
+          <div>
+            <span class="cover-unal-overline">
+              Universidad Nacional de Colombia &middot; Facultad de Medicina &middot; Instituto de Genética
+            </span>
+
+            <h1 class="cover-title-editorial editable-slot">
+              Tiempo verbal del inglés durante la escucha de habla naturalista: modelado de codificación a nivel de
+              vóxel de la señal BOLD cortical
+            </h1>
+
+            <div class="cover-accent-rule"></div>
+
+            <p class="cover-author-name">Alejandro Montenegro Taborda</p>
+            <p class="cover-degree-line">
+              Trabajo de grado presentado como requisito parcial para optar al título de
+              <strong>Magíster en Neurociencias</strong>
+            </p>
+
+            <div class="cover-meta-footer">
+              <div>
+                <span class="cover-meta-label">Dirección científica</span>
+                <div><b>Director:</b> Luis Fernando Niño Vásquez, Ph.&nbsp;D.</div>
+                <div><b>Codirector:</b> Pablo Alexander Reyes Gavilán, Ph.&nbsp;D.</div>
+              </div>
+              <div>
+                <span class="cover-meta-label">Sede y fecha</span>
+                <div class="editable-slot">Bogotá, D.&nbsp;C., Colombia<br>Abril de 2027</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ilustración limpia sin marco pesado -->
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <svg viewBox="0 0 460 440" width="100%" aria-label="Codificación cortical del habla naturalista">
+              <defs>
+                <linearGradient id="cov-inf" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3b0f70" />
+                  <stop offset="48%" stop-color="#b83754" />
+                  <stop offset="84%" stop-color="#f37819" />
+                  <stop offset="100%" stop-color="#fcfdbf" />
+                </linearGradient>
+              </defs>
+
+              <!-- Pila minimalista estilo Distill de 6 espacios de control + 7º objetivo -->
+              <g transform="translate(52, 24)">
+                <text x="178" y="14" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1.2"
+                  fill="#5c6972">
+                  7 ESPACIOS DE CARACTERÍSTICAS (46 PREDICTORES)
+                </text>
+
+                <!-- 6 láminas en perspectiva -->
+                <g transform="translate(18, 28)">
+                  <rect x="0" y="0" width="320" height="14" rx="3" fill="#e9f1f7" stroke="#9ab4cb" />
+                  <rect x="0" y="19" width="320" height="14" rx="3" fill="#e2ecf5" stroke="#8aa8c3" />
+                  <rect x="0" y="38" width="320" height="14" rx="3" fill="#dce8f2" stroke="#7c9dbb" />
+                  <rect x="0" y="57" width="320" height="14" rx="3" fill="#d5e3ef" stroke="#6e92b3" />
+                  <rect x="0" y="76" width="320" height="14" rx="3" fill="#cedeed" stroke="#6087ab" />
+                  <rect x="0" y="95" width="320" height="14" rx="3" fill="#c6d9ea" stroke="#527ca3" />
+
+                  <!-- 7ª banda dividida en Pasado y No pasado -->
+                  <rect x="0" y="120" width="155" height="22" rx="4" fill="#f5edf7" stroke="#762a83"
+                    stroke-width="1.6" />
+                  <text x="77" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#762a83">Pasado
+                    finito (VBD)</text>
+
+                  <rect x="165" y="120" width="155" height="22" rx="4" fill="#ebf7ef" stroke="#1b7837"
+                    stroke-width="1.6" />
+                  <text x="242" y="135" text-anchor="middle" font-size="11" font-weight="700" fill="#1b7837">No pasado
+                    (VBP / VBZ)</text>
+                </g>
+              </g>
+
+              <!-- Curva suave de acoplamiento hacia corteza -->
+              <path d="M 230 206 L 230 238" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 4" />
+              <circle cx="230" cy="242" r="3.5" fill="#d9482b" />
+
+              <!-- Hemisferio cortical nativo limpio -->
+              <g transform="translate(96, 250)">
+                <path
+                  d="M 32 98 C 18 40, 74 4, 140 11 C 202 17, 236 58, 224 108 C 210 134, 164 160, 114 152 C 88 148, 84 116, 102 106 C 68 114, 38 116, 32 98 Z"
+                  fill="#eef2f6" stroke="#94a3b8" stroke-width="1.6" />
+                <ellipse cx="132" cy="92" rx="48" ry="20" fill="#d9482b" opacity="0.84"
+                  transform="rotate(-10 132 92)" />
+                <ellipse cx="128" cy="91" rx="27" ry="11" fill="#f99e3a" opacity="0.94"
+                  transform="rotate(-10 128 91)" />
+                <ellipse cx="76" cy="70" rx="20" ry="13" fill="#c8384e" opacity="0.76" />
+                <ellipse cx="176" cy="73" rx="18" ry="13" fill="#e66127" opacity="0.75" />
+                <path d="M 90 96 Q 130 87, 168 70" fill="none" stroke="#475569" stroke-width="1.5" opacity="0.5" />
+              </g>
+
+              <rect x="155" y="418" width="150" height="5" rx="2.5" fill="url(#cov-inf)" />
+              <text x="230" y="436" text-anchor="middle" font-size="11.5" fill="#64748b" font-weight="600">
+                10 participantes en anatomía nativa &middot; 943,305 vóxeles corticales
+              </text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D2. CONTEXTO 1: DEL LABORATORIO AL HABLA NATURALISTA
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D2" data-section="Contexto"
+        data-title="Del laboratorio controlado al habla naturalista">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Contexto &middot; 1 de 3</span>
+          </div>
+          <span style="font-size:13.5px; color:var(--ui-muted);">Validez ecológica frente a colinealidad en fMRI</span>
+        </div>
+
+        <div class="slide-header-block">
+          <h2 class="slide-title">Del aislamiento de laboratorio a la comprensión de habla naturalista</h2>
+          <p class="slide-subtitle">
+            Estudiar relatos reales preserva la dinámica ecológica del lenguaje, pero exige separar estadísticamente
+            múltiples niveles que ocurren al mismo tiempo.
+          </p>
+        </div>
+
+        <div class="slide-body" style="gap:28px;">
+          <div class="ed-cols-2 with-rule" style="align-items:stretch;">
+            <div class="ed-col-rule rule-ctrl">
+              <span class="ed-num" style="color:var(--sci-ctrl);">01 &middot; Paradigmas experimentales clásicos</span>
+              <h3 class="ed-heading">Estímulos artificiales y contrastes aislados</h3>
+              <p class="ed-text">
+                Durante décadas predominaron listas de palabras u oraciones diseñadas para modificar un único morfema
+                verbal manteniendo constante el resto de la frase.
+              </p>
+              <ul class="ed-list">
+                <li><b>Ventaja analítica:</b> ortogonalidad experimental directa entre condiciones.</li>
+                <li><b>Costo neurobiológico:</b> baja validez ecológica; suprime la memoria narrativa de varios minutos,
+                  la prosodia espontánea y la predicción contextual continua.</li>
+              </ul>
+            </div>
+
+            <div class="ed-col-rule rule-bold">
+              <span class="ed-num" style="color:#b8371d;">02 &middot; Escucha naturalista continua</span>
+              <h3 class="ed-heading">Relatos autobiográficos completos (<i>The Moth Radio Hour</i>)</h3>
+              <p class="ed-text">
+                Registrar la señal BOLD durante historias reales habladas de corrido captura el sistema perisilviano y
+                asociativo en condiciones cotidianas, pero introduce <b>colinealidad multivariable</b>:
+              </p>
+              <ul class="ed-list">
+                <li>La energía acústica, los fonemas, la frecuencia léxica, la categoría gramatical, la estructura
+                  sintáctica y el tema de la escena cambian en los mismos segundos que el verbo.</li>
+                <li>Obliga a evaluar la <b>capacidad predictiva única</b> tras descontar esas propiedades concurrentes.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="ed-quote-band">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+              <span
+                style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ui-accent-dark);">
+                Estímulo continuo &middot; Primeros 9.46 s de Where There's Smoke
+              </span>
+              <span style="font-size:13px; color:var(--ui-muted);">Niveles superpuestos en la misma ventana
+                vascular</span>
+            </div>
+            <p style="font-size:19px; font-style:italic; color:var(--ui-heading); margin:0 0 10px 0;">
+              «I <span class="tag-past">reached</span> over, and secretly <span class="tag-past">undid</span> my
+              seatbelt. And when his foot <span class="tag-past">hit</span> the brake at the red light, I
+              <span class="tag-past">flung</span> open the door and I <span class="tag-past">ran</span>.»
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13.5px; color:#475569;">
+              <span class="tag-ctrl">Espectro WAV y sibilantes</span>
+              <span class="tag-ctrl">Rasgos fonológicos</span>
+              <span class="tag-ctrl">Frecuencia Zipf y duración</span>
+              <span class="tag-ctrl">Dependencias sintácticas</span>
+              <span class="tag-ctrl">Semántica de la escena</span>
+              <span>+</span>
+              <span class="tag-past">Formas verbales finitas de pasado</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D3. CONTEXTO 2: MARCO LINGÜÍSTICO (EDITORIAL LIMPIO, SIN GRÁFICA RUIDOSA)
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D3" data-section="Contexto"
+        data-title="Tiempo conceptual y formas verbales finitas en inglés">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Contexto Lingüístico &middot; 2 de 3</span>
+          </div>
+          <span style="font-size:13.5px; color:var(--ui-muted);">Oposición morfológica binaria y propiedades del habla
+            espontánea</span>
+        </div>
+
+        <div class="slide-header-block">
+          <h2 class="slide-title">Tiempo conceptual (<i>time</i>) y formas verbales finitas (<i>tense</i>) en inglés
+          </h2>
+          <p class="slide-subtitle">
+            A diferencia del español, el inglés carece de flexión morfológica de futuro en la raíz verbal: su sistema
+            finito codifica una oposición binaria entre <span class="tag-past">pasado</span> y <span
+              class="tag-nonpast">no pasado</span>.
+          </p>
+        </div>
+
+        <div class="slide-body" style="gap:30px;">
+          <!-- Distinción conceptual limpia a dos columnas -->
+          <div class="ed-cols-2 with-rule">
+            <div>
+              <span class="ed-num" style="color:var(--sci-past);">Polo 1 &middot; Pasado finito (etiqueta VBD)</span>
+              <h3 class="ed-heading">Marca morfológica explícita de anterioridad</h3>
+              <p class="ed-text" style="margin-bottom:10px;">
+                Agrupa las formas verbales finitas que sitúan el evento antes del acto de habla mediante sufijación
+                regular en <i>-ed</i> (<i>reached, smoked</i>), cambio vocálico irregular (<i>undid, ran, knew</i>) o
+                formas supletivas de auxiliares y cópulas (<i>was, were, had, did</i>).
+              </p>
+              <p style="font-size:15px; color:#52606b; font-style:italic; margin:0;">
+                Ej. en corpus (12.41 s): «I <span class="tag-past">was</span> crying.»
+              </p>
+            </div>
+
+            <div>
+              <span class="ed-num" style="color:var(--sci-nonpast);">Polo 2 &middot; No pasado finito (etiquetas VBP y
+                VBZ)</span>
+              <h3 class="ed-heading">Presente, referencia futura sin flexión y presente histórico</h3>
+              <p class="ed-text" style="margin-bottom:10px;">
+                Reúne la forma base finita y el sufijo <i>-s</i> de 3.ª persona singular (<i>get, see, comes, is,
+                  don't</i>). Cubre estados actuales, eventos futuros apoyados en contexto y narración en presente
+                histórico.
+              </p>
+              <p style="font-size:15px; color:#52606b; font-style:italic; margin:0;">
+                Ej. futuro conceptual (285.3 s): «...when I <span class="tag-nonpast">get</span> home.» &middot;
+                Presente (131.8 s): «She<span class="tag-nonpast">'s</span> crying.»
+              </p>
+            </div>
+          </div>
+
+          <!-- Tres hallazgos empíricos del inglés oral que guían los controles -->
+          <div class="ed-cols-3">
+            <div class="ed-col-rule rule-ctrl">
+              <div class="ed-stat-big">Finitas vs. No finitas</div>
+              <p class="ed-text" style="font-size:15.5px;">
+                Infinitivos (<i>to walk</i>), gerundios (<i>crying</i>) y participios (<i>have smoked</i>) nombran la
+                acción pero <b>no portan tiempo gramatical</b>; deben aislarse en el control categorial.
+              </p>
+            </div>
+
+            <div class="ed-col-rule rule-past">
+              <div class="ed-stat-big" style="color:var(--sci-ctrl);">51.78% en auxiliares</div>
+              <p class="ed-text" style="font-size:15.5px;">
+                De las <b>20,921 formas finitas</b> del corpus, más de la mitad recae sobre palabras breves de clase
+                cerrada (<i>be, have, do</i>), exigiendo un predictor explícito de auxiliaridad.
+              </p>
+            </div>
+
+            <div class="ed-col-rule rule-nonpast">
+              <div class="ed-stat-big" style="color:var(--sci-nonpast);">19.08% contraídas</div>
+              <p class="ed-text" style="font-size:15.5px;">
+                Casi 1 de cada 5 marcas temporales ocurre en contracciones orales (<i>didn't, don't, she's</i>). Se
+                excluyen modales (<span class="code-chip">MD</span>) y <span class="code-chip">'d</span> ambiguo (<i>had
+                  / would</i>).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D4. CONTEXTO 3: PREGUNTA DE INVESTIGACIÓN Y OBJETIVOS (EDITORIAL)
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D4" data-section="Contexto"
+        data-title="Pregunta de investigación y objetivos">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Planteamiento &middot; 3 de 3</span>
+          </div>
+          <span style="font-size:13.5px; color:var(--ui-muted);">Tecla [E] para editar en vivo la pregunta o
+            hipótesis</span>
+        </div>
+
+        <div class="slide-header-block" style="margin-bottom:14px;">
+          <h2 class="slide-title">Pregunta de investigación y objetivos</h2>
+        </div>
+
+        <div class="slide-body" style="gap:22px;">
+          <!-- Pregunta y supuesto sin cajas pesadas -->
+          <div class="ed-cols-2 with-rule" style="flex:0;">
+            <div>
+              <span class="ed-num">Pregunta de investigación</span>
+              <p class="ed-text editable-slot" style="font-size:17.5px; font-weight:600; color:var(--ui-heading);">
+                [Reemplazar con la pregunta literal del documento — ej.: ¿Cuál es la capacidad predictiva única de las
+                formas verbales finitas de pasado y no pasado del inglés sobre la señal BOLD cortical durante la escucha
+                de habla naturalista, una vez controladas las propiedades acústicas y lingüísticas concurrentes?]
+              </p>
+            </div>
+            <div>
+              <span class="ed-num" style="color:var(--sci-ctrl);">Hipótesis / Supuesto de trabajo</span>
+              <p class="ed-text editable-slot" style="font-size:16px; color:#42505a;">
+                [Reemplazar con la hipótesis del manuscrito si aplica, contrastando representación cortical segregada
+                frente a integración distribuida con el procesamiento léxico-sintáctico.]
+              </p>
+            </div>
+          </div>
+
+          <!-- Objetivo general destacado por líneas horizontales limpias -->
+          <div class="ed-quote-band" style="padding:18px 0;">
+            <span class="ed-num" style="margin-bottom:4px;">Objetivo general</span>
+            <p style="font-size:20px; font-weight:600; color:var(--ui-heading); line-height:1.42; margin:0;">
+              Determinar la capacidad predictiva única de las formas verbales finitas de pasado y no pasado del inglés
+              sobre la señal BOLD cortical durante la escucha de habla naturalista, al controlar las propiedades
+              acústicas y lingüísticas concurrentes.
+            </p>
+          </div>
+
+          <!-- Tres objetivos específicos en columnas abiertas -->
+          <div class="ed-cols-3" style="flex:1;">
+            <div class="ed-col-rule rule-ctrl">
+              <span class="ed-num" style="color:var(--sci-ctrl);">Objetivo específico 01</span>
+              <p class="ed-text" style="font-size:16px;">
+                Representar las formas verbales finitas de pasado y no pasado junto con las propiedades acústicas y
+                lingüísticas concurrentes del habla en espacios de características alineados a la señal BOLD.
+              </p>
+            </div>
+
+            <div class="ed-col-rule rule-past">
+              <span class="ed-num" style="color:var(--sci-past);">Objetivo específico 02</span>
+              <p class="ed-text" style="font-size:16px;">
+                Estimar a nivel de vóxel la ganancia predictiva única de las formas verbales finitas de pasado y no
+                pasado en modelos de codificación de la señal BOLD cortical.
+              </p>
+            </div>
+
+            <div class="ed-col-rule rule-bold">
+              <span class="ed-num" style="color:#b8371d;">Objetivo específico 03</span>
+              <p class="ed-text" style="font-size:16px;">
+                Caracterizar la distribución espacial de la ganancia predictiva única y de la preferencia relativa
+                entre pasado y no pasado sobre la superficie cortical de cada participante.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D5. METODOLOGÍA (PANORAMA): TOPOLOGÍA NO LINEAL CON RUTEO LIMPIO
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D5" data-section="Metodología" data-minimap="0"
+        data-title="Arquitectura general del flujo metodológico">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Metodología &middot; Panorama</span>
+            <span class="oe-badge oe1">OE1</span>
+            <span class="oe-badge oe2">OE2</span>
+            <span class="oe-badge oe3">OE3</span>
+          </div>
+          <div class="pipeline-minimap" data-minimap-bar></div>
+        </div>
+
+        <div class="slide-header-block" style="margin-bottom:6px;">
+          <h2 class="slide-title">Arquitectura general del flujo de codificación a nivel de vóxel</h2>
+          <p class="slide-subtitle">
+            Flujo bifurcado de estímulos lingüísticos y series BOLD corticales (clic en cualquier bloque para ir a su
+            etapa).
+          </p>
+        </div>
+
+        <div class="slide-body">
+          <svg viewBox="0 0 1480 545" width="100%" height="100%"
+            aria-label="Arquitectura metodológica con ruteo limpio">
+            <defs>
+              <marker id="mk-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <polygon points="0,1.5 9,5 0,8.5" fill="#0086b3" />
+              </marker>
+              <marker id="mk-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto">
+                <polygon points="0,1.5 9,5 0,8.5" fill="#762a83" />
+              </marker>
+              <marker id="mk-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto">
+                <polygon points="0,1.5 9,5 0,8.5" fill="#d9482b" />
+              </marker>
+            </defs>
+
+            <!-- Etiquetas superiores sutiles de dominio -->
+            <text x="135" y="22" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1"
+              fill="#64748b">FUENTE BIDS</text>
+            <text x="434" y="22" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1"
+              fill="#0086b3">PREPROCESAMIENTO NLP (OE1)</text>
+            <text x="748" y="22" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1"
+              fill="#3b5975">ESPACIOS Y PUENTE HRF (OE1)</text>
+            <text x="1064" y="22" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1"
+              fill="#762a83">MODELADO VEM (OE2)</text>
+            <text x="1351" y="22" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1"
+              fill="#b8371d">INFERENCIA Y CORTEZA (OE2 · OE3)</text>
+            <line x1="20" y1="32" x2="1460" y2="32" stroke="#e8eef3" stroke-width="1" />
+
+            <!-- ==================== CONECTORES CURVOS Y ORTOGONALES (CERO CRUCES) ==================== -->
+            <!-- N1 (audio/texto) -> N2 (NLP) -->
+            <path class="d5-flow-path" d="M 250 222 C 282 222, 278 108, 308 108" stroke="#0086b3" stroke-width="2.2"
+              marker-end="url(#mk-cyan)" />
+            <!-- N1 (fMRI HDF5) -> Carril inferior limpio -> N5 (Sincronía BOLD) y N7 (Techo repetible) -->
+            <path class="d5-flow-path" d="M 250 286 C 282 286, 278 462, 320 462 L 610 462" stroke="#d9482b"
+              stroke-width="2.2" marker-end="url(#mk-coral)" />
+            <!-- N2 -> N3 (vertical directo) -->
+            <line x1="434" y1="170" x2="434" y2="208" stroke="#0086b3" stroke-width="2" marker-end="url(#mk-cyan)" />
+            <!-- N2 -> N4 (curva S horizontal) -->
+            <path class="d5-flow-path" d="M 554 108 C 586 108, 584 142, 612 142" stroke="#0086b3" stroke-width="2.2"
+              marker-end="url(#mk-cyan)" />
+            <!-- N3 -> N4 (curva S horizontal) -->
+            <path class="d5-flow-path" d="M 554 270 C 586 270, 584 244, 612 244" stroke="#0086b3" stroke-width="2.2"
+              marker-end="url(#mk-cyan)" />
+            <!-- N4 -> N5 (vertical directo 100 Hz -> HRF) -->
+            <line x1="748" y1="332" x2="748" y2="374" stroke="#0086b3" stroke-width="2.2" marker-end="url(#mk-cyan)" />
+            <!-- N5 -> N6 (curva S limpia hacia Modelos Banded Ridge) -->
+            <path class="d5-flow-path" d="M 878 422 C 914 422, 904 205, 936 205" stroke="#762a83" stroke-width="2.3"
+              marker-end="url(#mk-purple)" />
+            <!-- N5 -> N7 (horizontal directo hacia Controles de evaluación) -->
+            <line class="d5-flow-path" x1="878" y1="458" x2="936" y2="458" stroke="#d9482b" stroke-width="2.2"
+              marker-end="url(#mk-coral)" />
+            <!-- N6 -> N8 (horizontal directo hacia Ganancia ΔR²) -->
+            <line class="d5-flow-path" x1="1186" y1="185" x2="1238" y2="185" stroke="#762a83" stroke-width="2.4"
+              marker-end="url(#mk-purple)" />
+            <!-- N7 -> N8 (curva S limpia hacia Inferencia) -->
+            <path class="d5-flow-path" d="M 1186 440 C 1218 440, 1210 245, 1238 245" stroke="#0086b3" stroke-width="2.1"
+              marker-end="url(#mk-cyan)" />
+            <!-- N8 -> N9 (vertical directo hacia PyCortex) -->
+            <line x1="1351" y1="302" x2="1351" y2="352" stroke="#d9482b" stroke-width="2.2"
+              marker-end="url(#mk-coral)" />
+
+            <!-- Etiqueta sobre el río inferior BOLD -->
+            <text x="455" y="452" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b8371d">
+              Series BOLD nativas (*.hf5 &middot; 943,305 vóxeles + 5–10 repeticiones)
+            </text>
+
+            <!-- ==================== NODOS CON ICONOGRAFÍA DISTILL ==================== -->
+
+            <!-- N1: OpenNeuro ds003020 -->
+            <g class="d5-node-g" data-jump-slide="D6">
+              <rect class="d5-box" x="20" y="184" width="230" height="140" rx="12" fill="#f8fbfd" stroke="#8aa8c2"
+                stroke-width="1.6" />
+              <!-- Cilindro de datos limpio -->
+              <path d="M 38 216 L 38 248 A 16 6 0 0 0 70 248 L 70 216 Z" fill="#e1effa" stroke="#3b5975"
+                stroke-width="1.5" />
+              <ellipse cx="54" cy="216" rx="16" ry="6" fill="#cbe2f5" stroke="#3b5975" stroke-width="1.5" />
+              <text x="82" y="222" font-size="14.5" font-weight="700" fill="#1e2328">OpenNeuro</text>
+              <text x="82" y="241" font-size="14" font-weight="700" fill="#0077a3">ds003020 v4.0</text>
+              <line x1="36" y1="264" x2="234" y2="264" stroke="#e2ecf3" />
+              <text x="38" y="285" font-size="12.5" fill="#475569">10 sujetos &middot; 84 relatos orales</text>
+              <text x="38" y="305" font-size="12" font-weight="600" fill="#3b5975">WAV + TextGrids + HDF5</text>
+              <circle cx="250" cy="222" r="3.5" fill="#0086b3" />
+              <circle cx="250" cy="286" r="3.5" fill="#d9482b" />
+            </g>
+
+            <!-- N2: Reconstrucción NLP -->
+            <g class="d5-node-g" data-jump-slide="D6">
+              <rect class="d5-box" x="314" y="48" width="240" height="122" rx="11" fill="#ffffff" stroke="#9ec5db"
+                stroke-width="1.6" />
+              <text x="332" y="76" font-size="14" font-weight="700" fill="#1e2328">Higiene y NLP neuronal</text>
+              <text x="332" y="98" font-size="12.5" fill="#4b5a65">&bull; Rescate TextGrids Praat</text>
+              <text x="332" y="119" font-size="12.5" fill="#4b5a65">&bull; Puntuación 1-a-1 (mmBERT)</text>
+              <text x="332" y="140" font-size="12.5" font-weight="600" fill="#0077a3">&bull; spaCy Trf +
+                char_span</text>
+              <circle cx="434" cy="170" r="3.5" fill="#0086b3" />
+              <circle cx="554" cy="108" r="3.5" fill="#0086b3" />
+            </g>
+
+            <!-- N3: Semántica LSA sin fuga -->
+            <g class="d5-node-g" data-jump-slide="D7">
+              <rect class="d5-box" x="314" y="214" width="240" height="114" rx="11" fill="#f5fafd" stroke="#7fb3d5"
+                stroke-width="1.6" />
+              <text x="332" y="242" font-size="14" font-weight="700" fill="#1e2328">Semántica LSA sin fuga</text>
+              <text x="332" y="264" font-size="12.5" fill="#4b5a65">TF-IDF + SVD (10 dims)</text>
+              <text x="332" y="285" font-size="12.5" fill="#4b5a65">Sobre raíces/lemas sin tiempo</text>
+              <text x="332" y="306" font-size="12" font-weight="700" fill="#3b5975">Solo 83 relatos de ajuste</text>
+              <circle cx="554" cy="270" r="3.5" fill="#0086b3" />
+            </g>
+
+            <!-- N4: Pila visual de los 7 Espacios a 100 Hz -->
+            <g class="d5-node-g" data-jump-slide="D7">
+              <rect class="d5-box" x="618" y="48" width="260" height="284" rx="12" fill="#ffffff" stroke="#85a6c2"
+                stroke-width="1.7" />
+              <text x="636" y="75" font-size="14.5" font-weight="700" fill="#1e2328">7 Espacios a 100 Hz</text>
+              <text x="636" y="94" font-size="12" fill="#5c6972">46 predictores cada 10 ms</text>
+
+              <!-- Mini matrices apiladas -->
+              <g transform="translate(636, 106)">
+                <rect x="0" y="0" width="224" height="22" rx="4" fill="#edf3f8" stroke="#c2d3e2" />
+                <text x="10" y="15" font-size="12" font-weight="600" fill="#29435c">1. Acústico WAV (Mel)</text>
+                <text x="214" y="15" text-anchor="end" font-size="12" font-weight="700" fill="#3b5975">7</text>
+
+                <rect x="0" y="26" width="224" height="22" rx="4" fill="#edf3f8" stroke="#c2d3e2" />
+                <text x="10" y="41" font-size="12" font-weight="600" fill="#29435c">2. Fonológico</text>
+                <text x="214" y="41" text-anchor="end" font-size="12" font-weight="700" fill="#3b5975">12</text>
+
+                <rect x="0" y="52" width="224" height="22" rx="4" fill="#edf3f8" stroke="#c2d3e2" />
+                <text x="10" y="67" font-size="12" font-weight="600" fill="#29435c">3. Léxico-estadístico</text>
+                <text x="214" y="67" text-anchor="end" font-size="12" font-weight="700" fill="#3b5975">4</text>
+
+                <rect x="0" y="78" width="224" height="22" rx="4" fill="#edf3f8" stroke="#c2d3e2" />
+                <text x="10" y="93" font-size="12" font-weight="600" fill="#29435c">4. Categorial + aux.</text>
+                <text x="214" y="93" text-anchor="end" font-size="12" font-weight="700" fill="#3b5975">9</text>
+
+                <rect x="0" y="104" width="224" height="22" rx="4" fill="#edf3f8" stroke="#c2d3e2" />
+                <text x="10" y="119" font-size="12" font-weight="600" fill="#29435c">5. Sintáctico (sin root)</text>
+                <text x="214" y="119" text-anchor="end" font-size="12" font-weight="700" fill="#3b5975">2</text>
+
+                <rect x="0" y="130" width="224" height="22" rx="4" fill="#e2eef8" stroke="#99bcdb" />
+                <text x="10" y="145" font-size="12" font-weight="600" fill="#29435c">6. Semántico LSA</text>
+                <text x="214" y="145" text-anchor="end" font-size="12" font-weight="700" fill="#3b5975">10</text>
+
+                <!-- Banda 7 -->
+                <rect x="0" y="162" width="108" height="28" rx="5" fill="#f5edf7" stroke="#762a83" stroke-width="1.5" />
+                <text x="54" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#762a83">7a.
+                  past</text>
+                <rect x="116" y="162" width="108" height="28" rx="5" fill="#ebf7ef" stroke="#1b7837"
+                  stroke-width="1.5" />
+                <text x="170" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#1b7837">7b.
+                  non_past</text>
+              </g>
+              <circle cx="748" cy="332" r="3.5" fill="#0086b3" />
+            </g>
+
+            <!-- N5: Puente Hemodinámico y Sincronía -->
+            <g class="d5-node-g" data-jump-slide="D8">
+              <rect class="d5-box" x="618" y="380" width="260" height="126" rx="11" fill="#fffaf8" stroke="#e4b0a1"
+                stroke-width="1.6" />
+              <text x="636" y="407" font-size="14" font-weight="700" fill="#1e2328">Puente HRF y sincronía</text>
+              <!-- Mini curva HRF -->
+              <path d="M 636 444 Q 658 444, 672 418 Q 686 398, 704 432 Q 720 452, 748 444 L 856 444" fill="none"
+                stroke="#d9482b" stroke-width="2.2" />
+              <circle cx="680" cy="414" r="3" fill="#1e2328" />
+              <circle cx="712" cy="438" r="3" fill="#1e2328" />
+              <circle cx="744" cy="444" r="3" fill="#1e2328" />
+              <text x="636" y="471" font-size="12.5" fill="#4b5a65">Doble gamma 32 s &rarr; TR = 2.0 s</text>
+              <text x="636" y="491" font-size="12" font-weight="700" fill="#9a3412">Recorte validado 12.0 s +
+                Z-score</text>
+              <circle cx="878" cy="422" r="3.5" fill="#762a83" />
+              <circle cx="878" cy="458" r="3.5" fill="#d9482b" />
+            </g>
+
+            <!-- N6: Modelos VEM Banded Ridge (Dos columnas limpias) -->
+            <g class="d5-node-g" data-jump-slide="D9">
+              <rect class="d5-box" x="942" y="62" width="244" height="252" rx="12" fill="#ffffff" stroke="#b39bc8"
+                stroke-width="1.7" />
+              <text x="1064" y="89" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e2328">Banded Ridge
+                anidado</text>
+              <text x="1064" y="107" text-anchor="middle" font-size="12" fill="#5c6972">Bloques de historias
+                completas</text>
+
+              <!-- Columna Control -->
+              <rect x="958" y="120" width="98" height="174" rx="7" fill="#f4f8fb" stroke="#8aa8c2" stroke-width="1.4" />
+              <text x="1007" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#3b5975">Control</text>
+              <text x="1007" y="155" text-anchor="middle" font-size="11" fill="#64748b">44 vars (6)</text>
+              <rect x="968" y="164" width="78" height="86" rx="4" fill="#d4e3f1" />
+              <rect x="968" y="256" width="78" height="28" rx="4" fill="#ffffff" stroke="#94a3b8"
+                stroke-dasharray="3 2" />
+              <text x="1007" y="274" text-anchor="middle" font-size="10.5" fill="#64748b">Omitida</text>
+
+              <!-- Columna Completo -->
+              <rect x="1072" y="120" width="98" height="174" rx="7" fill="#fbf7fc" stroke="#762a83"
+                stroke-width="1.8" />
+              <text x="1121" y="140" text-anchor="middle" font-size="12" font-weight="700"
+                fill="#762a83">Completo</text>
+              <text x="1121" y="155" text-anchor="middle" font-size="11" fill="#5b2266">46 vars (7)</text>
+              <rect x="1082" y="164" width="78" height="86" rx="4" fill="#d4e3f1" />
+              <rect x="1082" y="256" width="37" height="28" rx="4" fill="#762a83" />
+              <rect x="1123" y="256" width="37" height="28" rx="4" fill="#1b7837" />
+              <circle cx="1186" cy="185" r="3.5" fill="#762a83" />
+            </g>
+
+            <!-- N7: Controles biológicos y equilibrio -->
+            <g class="d5-node-g" data-jump-slide="D10">
+              <rect class="d5-box" x="942" y="380" width="244" height="126" rx="11" fill="#f8fbfd" stroke="#9ab4cb"
+                stroke-width="1.5" />
+              <text x="960" y="408" font-size="14" font-weight="700" fill="#1e2328">Controles de validez</text>
+              <text x="960" y="432" font-size="12.5" fill="#4b5a65">&bull; Techo de ruido (5–10 escuchas)</text>
+              <text x="960" y="454" font-size="12.5" fill="#4b5a65">&bull; Contraprueba 5-Fold externa</text>
+              <text x="960" y="476" font-size="12" font-weight="600" fill="#3b5975">(83 relatos equilibrados
+                53/47)</text>
+              <circle cx="1186" cy="440" r="3.5" fill="#0086b3" />
+            </g>
+
+            <!-- N8: Ganancia ΔR² e Inferencia -->
+            <g class="d5-node-g" data-jump-slide="D10">
+              <rect class="d5-box" x="1244" y="62" width="216" height="240" rx="12" fill="#ffffff" stroke="#762a83"
+                stroke-width="1.8" />
+              <text x="1352" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#762a83">Ganancia
+                única</text>
+              <rect x="1258" y="106" width="188" height="44" rx="7" fill="#faf5fc" />
+              <text x="1352" y="134" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1e2328">
+                &Delta;R² = R²_comp &minus; R²_ctrl
+              </text>
+              <line x1="1260" y1="166" x2="1444" y2="166" stroke="#ece3f0" />
+              <text x="1260" y="192" font-size="12.5" font-weight="600" fill="#1e2328">10,000 permutaciones</text>
+              <text x="1260" y="212" font-size="12" fill="#52606b">Bloques contiguos de 20 s</text>
+              <text x="1260" y="240" font-size="12.5" font-weight="700" fill="#9a3412">Doble control FDR (q &lt;
+                0.05)</text>
+              <text x="1260" y="260" font-size="11.5" fill="#52606b">Completa y confiable (&gt; 0.01)</text>
+              <circle cx="1351" cy="302" r="3.5" fill="#d9482b" />
+            </g>
+
+            <!-- N9: Superficie cortical nativa PyCortex -->
+            <g class="d5-node-g" data-jump-slide="D10">
+              <rect class="d5-box" x="1244" y="358" width="216" height="148" rx="12" fill="#fffaf8" stroke="#d9482b"
+                stroke-width="1.7" />
+              <text x="1352" y="385" text-anchor="middle" font-size="14" font-weight="700" fill="#1e2328">Corteza nativa
+                PyCortex</text>
+              <g transform="translate(1272, 396)">
+                <path
+                  d="M 10 38 C 6 14, 28 2, 54 5 C 78 8, 90 24, 86 42 C 80 52, 62 62, 42 58 C 32 56, 30 44, 38 40 C 24 44, 12 44, 10 38 Z"
+                  fill="#e6ecf2" stroke="#7f8ea0" stroke-width="1.3" />
+                <ellipse cx="52" cy="35" rx="18" ry="8" fill="#762a83" opacity="0.82" transform="rotate(-10 52 35)" />
+                <ellipse cx="118" cy="35" rx="18" ry="8" fill="#1b7837" opacity="0.82" transform="rotate(10 118 35)" />
+                <path
+                  d="M 160 38 C 164 14, 142 2, 116 5 C 92 8, 80 24, 84 42 C 90 52, 108 62, 128 58 C 138 56, 140 44, 132 40 C 146 44, 158 44, 160 38 Z"
+                  fill="#e6ecf2" stroke="#7f8ea0" stroke-width="1.3" />
+              </g>
+              <text x="1352" y="484" text-anchor="middle" font-size="12" font-weight="600" fill="#5b2266">
+                Topografía &Delta;R² y preferencia &beta;
+              </text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D6. METODOLOGÍA [OE1]: COHORTE EN ANATOMÍA NATIVA Y NLP (EDITORIAL)
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D6" data-section="Metodología" data-minimap="1"
+        data-title="Cohorte fMRI en anatomía nativa y reconstrucción NLP">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Metodología</span>
+            <span class="oe-badge oe1">Objetivo específico 1</span>
+          </div>
+          <div class="pipeline-minimap" data-minimap-bar></div>
+        </div>
+
+        <div class="slide-header-block">
+          <h2 class="slide-title">Cohorte fMRI en anatomía cortical nativa y reconstrucción del habla</h2>
+          <p class="slide-subtitle">
+            Análisis individual sobre la geometría cortical de cada participante y restauración neuronal de oraciones
+            preservando los tiempos originales.
+          </p>
+        </div>
+
+        <div class="slide-body">
+          <div class="ed-cols-2 with-rule" style="align-items:stretch;">
+            <!-- Columna 1: Datos fMRI -->
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div class="ed-col-rule rule-bold">
+                <span class="ed-num" style="color:#b8371d;">01 &middot; Repositorio OpenNeuro ds003020 (LeBel et al.,
+                  2023)</span>
+                <h3 class="ed-heading">10 cerebros modelados sin deformación grupal</h3>
+                <ul class="ed-list">
+                  <li><b>943,305 vóxeles corticales</b> en espacio nativo (81,126 a 109,469 por sujeto; ~2 mm), evitando
+                    borrar fronteras funcionales pequeñas al promediar pliegues distintos.</li>
+                  <li><b>84 historias orales</b> (158,462 palabras; 20,921 formas verbales finitas con equilibrio
+                    <b>52.1% pasado / 47.9% no pasado</b>).</li>
+                  <li><b>Aislamiento estricto:</b> <b>83 relatos de entrenamiento</b> frente a <b>1 relato reservado</b>
+                    para evaluación (<i>Where There's Smoke</i>).</li>
+                </ul>
+              </div>
+
+              <div
+                style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; padding-top:18px; border-top:1px solid #e4ecf1;">
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:#b8371d;">UTS01 – UTS03</div>
+                  <div style="font-size:24px; font-weight:700; color:var(--ui-heading);">16.1 h</div>
+                  <div style="font-size:13.5px; color:var(--ui-muted);">84 relatos &middot; 10x prueba</div>
+                </div>
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:var(--sci-ctrl);">UTS09 – UTS10</div>
+                  <div style="font-size:24px; font-weight:700; color:var(--ui-heading);">10.7 h</div>
+                  <div style="font-size:13.5px; color:var(--ui-muted);">54 relatos &middot; 5x prueba</div>
+                </div>
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:var(--sci-ctrl);">UTS04 – UTS08</div>
+                  <div style="font-size:24px; font-weight:700; color:var(--ui-heading);">5.3–5.6 h</div>
+                  <div style="font-size:13.5px; color:var(--ui-muted);">26–27 relatos &middot; 5x prueba</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna 2: Flujo NLP limpio -->
+            <div class="ed-col-rule" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <span class="ed-num">02 &middot; Del TextGrid sin puntuación a los sub-tokens morfosintácticos</span>
+                <h3 class="ed-heading">Reconstrucción 1-a-1 y rescate de contracciones</h3>
+
+                <div style="display:flex; flex-direction:column; gap:20px; margin-top:16px;">
+                  <div style="padding-left:16px; border-left:2px solid #cbd8e3;">
+                    <div style="font-size:15.5px; font-weight:700; color:var(--ui-heading);">A. Reparación no
+                      destructiva de alineaciones Praat</div>
+                    <p class="ed-text" style="font-size:15px;">
+                      Conversión de archivos TextGrid cronológicos antiguos en un directorio derivado independiente y
+                      filtrado de marcas vocales no léxicas sin alterar los archivos originales.
+                    </p>
+                  </div>
+
+                  <div style="padding-left:16px; border-left:2px solid #7fc8e2;">
+                    <div style="font-size:15.5px; font-weight:700; color:var(--ui-heading);">B. Restauración neuronal
+                      con <i>mmBERT</i> (Horizon-Labs)</div>
+                    <p class="ed-text" style="font-size:15px;">
+                      Recupera signos de puntuación y mayúsculas palabra por palabra sobre habla espontánea sin insertar
+                      ni borrar tokens, evitando errores por pausas respiratorias.
+                    </p>
+                  </div>
+
+                  <div style="padding-left:16px; border-left:2.5px solid var(--ui-accent-dark);">
+                    <div style="font-size:15.5px; font-weight:700; color:var(--ui-heading);">C. Pasada única <span
+                        class="code-chip">en_core_web_trf</span> + <span class="code-chip">char_span</span></div>
+                    <p class="ed-text" style="font-size:15px;">
+                      Exactitud de 98.13% en etiquetas verbales; mapea el rango completo de caracteres de cada intervalo
+                      acústico para extraer verbos finitos dentro de contracciones (<i>didn't, don't, she's</i>).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D7. METODOLOGÍA [OE1]: LOS 7 ESPACIOS Y DECISIONES QUIRÚRGICAS
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D7" data-section="Metodología" data-minimap="2"
+        data-title="Los 7 espacios de características a 100 Hz">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Metodología</span>
+            <span class="oe-badge oe1">Objetivo específico 1</span>
+          </div>
+          <div class="pipeline-minimap" data-minimap-bar></div>
+        </div>
+
+        <div class="slide-header-block"
+          style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px;">
+          <div>
+            <h2 class="slide-title">Los 7 espacios de características a 100 Hz (46 predictores)</h2>
+            <p class="slide-subtitle">
+              Descomposición cada 10 ms diseñada para impedir que los controles oculten o dupliquen la morfología
+              verbal.
+            </p>
+          </div>
+          <button type="button" class="jump-btn" data-open-workshop="0">
+            Explorar taller de construcción (Praat, Árboles y LSA) &rarr;
+          </button>
+        </div>
+
+        <div class="slide-body">
+          <div class="ed-cols-2 with-rule" style="align-items:stretch;">
+            <!-- Lista editorial limpia de las 7 bandas -->
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <span class="ed-num" style="color:var(--sci-ctrl);">Índice de espacios (clic para inspeccionar su
+                  extracción)</span>
+                <div style="margin-top:6px; border-top:1px solid #e8eef3;">
+                  <button type="button" class="d7-band-row" data-open-workshop="0">
+                    <span class="d7-band-num">01</span>
+                    <span class="d7-band-name"><b>Acústico espectral WAV</b> <small>RMS + 6 bandas Mel</small></span>
+                    <span class="d7-band-vars">7</span>
+                  </button>
+                  <button type="button" class="d7-band-row" data-open-workshop="1">
+                    <span class="d7-band-num">02</span>
+                    <span class="d7-band-name"><b>Fonológico-articulatorio</b> <small>ARPAbet rango
+                        completo</small></span>
+                    <span class="d7-band-vars">12</span>
+                  </button>
+                  <button type="button" class="d7-band-row" data-open-workshop="2">
+                    <span class="d7-band-num">03</span>
+                    <span class="d7-band-name"><b>Léxico-estadístico</b> <small>Pulso, Zipf, letras,
+                        duración</small></span>
+                    <span class="d7-band-vars">4</span>
+                  </button>
+                  <button type="button" class="d7-band-row" data-open-workshop="3">
+                    <span class="d7-band-num">04</span>
+                    <span class="d7-band-name"><b>Léxico-categorial</b> <small>POS + no finitos +
+                        auxiliaridad</small></span>
+                    <span class="d7-band-vars">9</span>
+                  </button>
+                  <button type="button" class="d7-band-row" data-open-workshop="4">
+                    <span class="d7-band-num">05</span>
+                    <span class="d7-band-name"><b>Sintáctico</b> <small>Distancia y profundidad
+                        jerárquica</small></span>
+                    <span class="d7-band-vars">2</span>
+                  </button>
+                  <button type="button" class="d7-band-row" data-open-workshop="5">
+                    <span class="d7-band-num">06</span>
+                    <span class="d7-band-name"><b>Semántico temático LSA</b> <small>Oraciones sobre lemas</small></span>
+                    <span class="d7-band-vars">10</span>
+                  </button>
+                  <button type="button" class="d7-band-row is-target" data-open-workshop="6">
+                    <span class="d7-band-num" style="color:var(--sci-past);">07</span>
+                    <span class="d7-band-name"><b>Formas verbales finitas</b> <small><span class="tag-past">past</span>
+                        &middot; <span class="tag-nonpast">non_past</span></small></span>
+                    <span class="d7-band-vars" style="color:var(--sci-past);">2</span>
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; padding-top:10px;">
+                <span style="color:var(--sci-ctrl);">Bandas 01–06: 44 concurrentes (control)</span>
+                <span style="color:var(--sci-past);">Bandas 01–07: 46 totales (completo)</span>
+              </div>
+            </div>
+
+            <!-- 4 Decisiones quirúrgicas abiertas sin cajas -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 26px 32px; align-content:space-between;">
+              <div class="ed-col-rule rule-ctrl">
+                <span class="ed-num" style="color:var(--sci-ctrl);">Aislamiento 01 &middot; Físico</span>
+                <h4 class="ed-heading" style="font-size:18px;">Tope acústico 80–8,000 Hz</h4>
+                <p class="ed-text" style="font-size:15px;">
+                  Calibrado a la respuesta plana de los audífonos MRI <i>Sensimetrics S14</i>; cubre la fricación aguda
+                  (4–8 kHz) de sufijos regulares (<i>-s, -ed</i>) y elimina columnas fonológicas colineales.
+                </p>
+              </div>
+
+              <div class="ed-col-rule rule-ctrl">
+                <span class="ed-num" style="color:var(--sci-ctrl);">Aislamiento 02 &middot; Funcional</span>
+                <h4 class="ed-heading" style="font-size:18px;">Control de auxiliaridad</h4>
+                <p class="ed-text" style="font-size:15px;">
+                  Incluye <span class="code-chip">auxiliary_modal</span> para descontar la clase cerrada de auxiliares y
+                  cópulas (51.8% de verbos finitos) y envía formas no finitas a <span
+                    class="code-chip">non_finite_verb</span>.
+                </p>
+              </div>
+
+              <div class="ed-col-rule rule-ctrl">
+                <span class="ed-num" style="color:var(--sci-ctrl);">Aislamiento 03 &middot; Sintáctico</span>
+                <h4 class="ed-heading" style="font-size:18px;">Exclusión de raíz oracional</h4>
+                <p class="ed-text" style="font-size:15px;">
+                  Omite deliberadamente <span class="code-chip">is_root</span> porque en gramática de dependencias el
+                  nodo raíz coincide casi siempre con el verbo finito matriz y duplicaría la Banda 7.
+                </p>
+              </div>
+
+              <div class="ed-col-rule rule-past">
+                <span class="ed-num" style="color:var(--sci-past);">Aislamiento 04 &middot; Semántico</span>
+                <h4 class="ed-heading" style="font-size:18px;">Lemas neutros en vez de LLMs</h4>
+                <p class="ed-text" style="font-size:15px;">
+                  Los vectores de grandes modelos de lenguaje codifican tiempo verbal internamente; usar LSA sobre
+                  raíces
+                  neutras (<i>smoked/smokes &rarr; smoke</i>) en los 83 relatos controla el tema sin borrar la Banda 7.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D8. METODOLOGÍA [OE1]: ACOPLAMIENTO HEMODINÁMICO Y SINCRONÍA 12.0 S
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D8" data-section="Metodología" data-minimap="3"
+        data-title="Acoplamiento hemodinámico y sincronización BOLD">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Metodología</span>
+            <span class="oe-badge oe1">Objetivo específico 1</span>
+          </div>
+          <div class="pipeline-minimap" data-minimap-bar></div>
+        </div>
+
+        <div class="slide-header-block">
+          <h2 class="slide-title">Del habla rápida (100 Hz) al ritmo vascular de la señal BOLD (0.5 Hz)</h2>
+          <p class="slide-subtitle">
+            Convolución hemodinámica desde el segundo cero, muestreo cada 2.0 s (TR) y calibración empírica del inicio
+            del escáner.
+          </p>
+        </div>
+
+        <div class="slide-body">
+          <div style="display:grid; grid-template-columns: 1.18fr 0.82fr; gap: 44px; flex:1; align-items:stretch;">
+            <div style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div
+                style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+                <span class="ed-num" style="color:#b8371d; margin:0;">Filtro neurovascular de 32 segundos</span>
+                <div class="d-tabs" id="d8-mode-tabs">
+                  <button type="button" class="d-tab-btn" data-d8mode="single">1. Un verbo aislado</button>
+                  <button type="button" class="d-tab-btn is-active" data-d8mode="phrase">2. Verbos seguidos en relato
+                    real</button>
+                </div>
+              </div>
+
+              <div
+                style="flex:1; min-height:290px; border-top:1px solid #e2eaf0; border-bottom:1px solid #e2eaf0; padding:6px 0;">
+                <canvas id="d8-hrf-canvas" style="width:100%; height:100%; display:block;"></canvas>
+              </div>
+
+              <div style="font-size:13.5px; color:var(--ui-muted); padding-top:8px;">
+                <b>Barras púrpuras:</b> pulsos verbales (10 ms) &middot; <b>Curva roja:</b> demanda vascular &middot;
+                <b>Puntos:</b> lecturas del resonador cada 2.0 s
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:20px;">
+              <div class="ed-col-rule rule-ctrl">
+                <span class="ed-num" style="color:var(--sci-ctrl);">01 &middot; Parsimonia hemodinámica</span>
+                <p class="ed-text" style="font-size:15.5px;">
+                  Cada serie a 100 Hz se convoluciona con la curva canónica de doble gamma (cumbre a los 5–6 s) y se
+                  reduce con filtro antialiasing a <b>0.5 Hz (TR = 2.0 s)</b>, manteniendo <b>46 predictores</b> sin
+                  multiplicar columnas por copias retrasadas.
+                </p>
+              </div>
+
+              <div class="ed-col-rule rule-bold">
+                <span class="ed-num" style="color:#b8371d;">02 &middot; Enfoque empírico en 12.0 s (6 TRs)</span>
+                <p class="ed-text" style="font-size:15.5px; margin-bottom:10px;">
+                  Convolucionar desde <b>t = 0.0 s</b> preserva la estela vascular inicial antes del corte BIDS. Un
+                  barrido de 0 a 20 s confirmó en <b>10 de 10 cerebros</b> el óptimo en <b>6 TRs (12.0 s)</b>.
+                </p>
+                <button type="button" class="jump-btn" style="font-size:13px; padding:5px 13px;" data-jump-slide="R2">
+                  Ver curvas de sincronía de los 10 sujetos (R2) &rarr;
+                </button>
+              </div>
+
+              <div class="ed-col-rule">
+                <span class="ed-num">03 &middot; Puntaje Z independiente por sesión</span>
+                <p class="ed-text" style="font-size:15.5px;">
+                  Predictores y series BOLD se estandarizan (media 0, desviación 1) <b>por separado dentro de cada
+                    corrida y repetición</b> para descartar variaciones del escáner entre días.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D9. METODOLOGÍA [OE2]: TRANSICIÓN DE MATRICES A DOS COLUMNAS Y ΔR²
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D9" data-section="Metodología" data-minimap="4"
+        data-title="Modelado Banded Ridge anidado y ganancia única">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Metodología</span>
+            <span class="oe-badge oe2">Objetivo específico 2</span>
+          </div>
+          <div class="pipeline-minimap" data-minimap-bar></div>
+        </div>
+
+        <div class="slide-header-block"
+          style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:8px;">
+          <div>
+            <h2 class="slide-title">De los espacios de características a las dos columnas: <i>control</i> vs.
+              <i>completo</i></h2>
+            <p class="slide-subtitle">
+              Regularización independiente por banda (<i>Banded Ridge</i>) validada en bloques de historias completas.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div class="d-tabs" id="d9-step-tabs">
+              <button type="button" class="d-tab-btn" data-d9step="1">1. Matrices de características</button>
+              <button type="button" class="d-tab-btn" data-d9step="2">2. Dos columnas de modelos</button>
+              <button type="button" class="d-tab-btn is-active" data-d9step="3">3. Ganancia única &Delta;R²</button>
+            </div>
+            <button type="button" class="jump-btn" id="d9-replay-btn" style="padding:6px 13px; font-size:13px;">
+              &#x21BB; Reproducir transición
+            </button>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="d9-choreo-wrap">
+            <svg class="d9-svg-stage" id="d9-svg" viewBox="0 0 1488 530"
+              aria-label="Transición animada de las 7 matrices de características hacia las dos columnas de modelos"></svg>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           D10. METODOLOGÍA [OE2 · OE3]: INFERENCIA Y SUPERFICIE CORTICAL
+           ==================================================================== -->
+      <section class="slide" data-slide-id="D10" data-section="Metodología" data-minimap="5"
+        data-title="Techo de ruido, permutaciones y proyección cortical">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker">Metodología</span>
+            <span class="oe-badge oe2">OE2</span>
+            <span class="oe-badge oe3">OE3</span>
+          </div>
+          <div class="pipeline-minimap" data-minimap-bar></div>
+        </div>
+
+        <div class="slide-header-block">
+          <h2 class="slide-title">Controles biológicos, inferencia contra el azar y topografía cortical</h2>
+          <p class="slide-subtitle">
+            Criterios para evaluar la significancia estadística de la ganancia única y su distribución espacial nativa.
+          </p>
+        </div>
+
+        <div class="slide-body">
+          <div
+            style="display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 32px 54px; flex:1;">
+            <div class="ed-col-rule rule-bold">
+              <span class="ed-num" style="color:#b8371d;">01 &middot; Techo de señal repetible (OE2)</span>
+              <h3 class="ed-heading">Escuchas repetidas en días distintos (Sahani y Linden, 2003)</h3>
+              <p class="ed-text">
+                A partir de las <b>10 repeticiones</b> (UTS01–03) y <b>5 repeticiones</b> (UTS04–10) de <i>Where There's
+                  Smoke</i> se cuantifica la fracción de varianza reproducible en cada vóxel, definiendo la máscara de
+                <b>corteza confiable</b> (&gt; 1% de señal repetible) y promediando las series para elevar la relación
+                señal-ruido.
+              </p>
+            </div>
+
+            <div class="ed-col-rule rule-past">
+              <span class="ed-num" style="color:var(--sci-past);">02 &middot; Inferencia no paramétrica (OE2)</span>
+              <h3 class="ed-heading">10,000 permutaciones por bloques de 20 s y doble FDR</h3>
+              <p class="ed-text">
+                Para preservar la autocorrelación vascular se barajan <b>10,000 veces bloques íntegros de 20 s (10
+                  TRs)</b> frente a la actividad BOLD fija. Los valores <i>p</i> se corrigen mediante
+                <b>Benjamini-Hochberg FDR (<i>q</i> &lt; 0.05)</b> tanto en <b>corteza completa</b> como dentro de la
+                <b>corteza confiable</b>.
+              </p>
+            </div>
+
+            <div class="ed-col-rule rule-ctrl">
+              <span class="ed-num" style="color:var(--sci-ctrl);">03 &middot; Control de estilo narrativo (OE2)</span>
+              <h3 class="ed-heading">Contraprueba externa de 5 pliegues en 83 historias</h3>
+              <p class="ed-text">
+                Debido al predominio del presente histórico en la historia de prueba (79.1% no pasado vs. 20.9% pasado),
+                se replica la comparación fuera de muestra en <b>5 bloques de historias completas sobre los 83 relatos
+                  restantes</b> (20,639 formas finitas: <b>52.5% pasado / 47.5% no pasado</b>).
+              </p>
+            </div>
+
+            <div class="ed-col-rule">
+              <span class="ed-num">04 &middot; Superficie cortical individual (OE3)</span>
+              <h3 class="ed-heading">Topografía 3D/2D y preferencia relativa en PyCortex</h3>
+              <p class="ed-text" style="margin-bottom:12px;">
+                Proyección sobre la malla cortical inflada y plana de cada sujeto para examinar la precisión global, la
+                distribución espacial de <i>&Delta;R</i><sup>2</sup> y la preferencia relativa entre los pesos estimados
+                para <span class="tag-past">pasado</span> y <span class="tag-nonpast">no pasado</span>.
+              </p>
+              <div style="display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700;">
+                <span style="color:#762a83;">Pasado (&minus;)</span>
+                <span
+                  style="flex:1; max-width:210px; height:8px; border-radius:4px; background:linear-gradient(90deg, #762a83 0%, #f1f5f9 50%, #1b7837 100%); border:1px solid #cbd5e1;"></span>
+                <span style="color:#1b7837;">No pasado (+)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           R1. RESPALDO [OE1]: TALLER INTERACTIVO DE LOS 7 ESPACIOS (FIGURA 3)
+               CON OSCILOGRAMA Y ESPECTROGRAMA REALISTAS
+           ==================================================================== -->
+      <section class="slide" data-slide-id="R1" data-section="Respaldo" data-backup="true"
+        data-title="Respaldo R1 · Taller de construcción de los 7 espacios">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker is-backup">Respaldo para Jurado &middot; R1</span>
+            <span class="oe-badge oe1">Detalle OE1 &middot; Teclas [1] a [7]</span>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="jump-btn return-btn" data-return-main>
+              &larr; Volver a la exposición principal
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-shrink:0;">
+          <div class="r1-pills-bar" id="r1-pills-bar" role="tablist">
+            <button type="button" class="r1-pill is-active" data-r1band="0">1. Acústico WAV (7)</button>
+            <button type="button" class="r1-pill" data-r1band="1">2. Fonológico (12)</button>
+            <button type="button" class="r1-pill" data-r1band="2">3. Léxico-estad. (4)</button>
+            <button type="button" class="r1-pill" data-r1band="3">4. Categorial + aux. (9)</button>
+            <button type="button" class="r1-pill" data-r1band="4">5. Sintáctico (2)</button>
+            <button type="button" class="r1-pill" data-r1band="5">6. Semántico LSA (10)</button>
+            <button type="button" class="r1-pill is-tense" data-r1band="6">7. Formas finitas (2)</button>
+          </div>
+        </div>
+
+        <div class="slide-body" style="gap:14px;">
+          <div class="r1-workshop-grid">
+
+            <!-- Izquierda: Pila interactiva de 7 láminas translúcidas -->
+            <div class="r1-stack-panel">
+              <svg id="r1-stack-svg" viewBox="0 0 236 290" width="100%" aria-label="Pila translúcida de los 7 espacios">
+                <text x="118" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">
+                  Tiempo del habla (izq. &rarr; der.)
+                </text>
+                <g id="r1-stack-layers"></g>
+              </svg>
+              <div id="r1-stack-caption"
+                style="font-size:13px; color:var(--ui-muted); text-align:center; font-weight:600; margin-top:6px;">
+                Espacio 1 activo &middot; los otros 6 quedan translúcidos
+              </div>
+            </div>
+
+            <!-- Derecha: Escenario gráfico de alta resolución (Canvas realista para Banda 1 / SVG nítido para Bandas 2-7) -->
+            <div class="r1-stage-panel">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+                <span id="r1-stage-kicker"
+                  style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--sci-ctrl);"></span>
+                <span style="font-size:13px; color:#5b6872; font-style:italic;">
+                  Pasaje real (9:21–9:25, Where There's Smoke): «I <b>smoked</b> seven cigarettes [...] people who
+                  <b>have</b> never <b>smoked</b>»
+                </span>
+              </div>
+
+              <!-- Vista Banda 1: Oscilograma + RMS y Espectrograma continuo log-Mel 80-8000 Hz -->
+              <div id="r1-acoustic-wrap"
+                style="flex:1; min-height:0; border:1px solid #dce6ee; border-radius:9px; overflow:hidden; background:#ffffff;">
+                <canvas id="r1-acoustic-canvas" style="width:100%; height:100%; display:block;"></canvas>
+              </div>
+
+              <!-- Vista Bandas 2 a 7: Diagramas vectoriales con tipografía grande de proyector -->
+              <div id="r1-svg-wrap" hidden
+                style="flex:1; min-height:0; border:1px solid #dce6ee; border-radius:9px; background:#ffffff; padding:6px 10px; display:flex; align-items:center;">
+                <svg id="r1-diag-svg" viewBox="0 0 960 350" width="100%" height="100%"></svg>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Ficha telegráfica inferior en 3 columnas (cero párrafos largos) -->
+          <div class="r1-summary-strip" id="r1-summary-strip">
+            <div class="r1-meta-card" id="r1-mcard-1">
+              <span>Predictores del espacio (100 Hz)</span>
+              <p id="r1-meta-vars"></p>
+            </div>
+            <div class="r1-meta-card" id="r1-mcard-2">
+              <span>Qué propiedad modela / descuenta</span>
+              <p id="r1-meta-role"></p>
+            </div>
+            <div class="r1-meta-card" id="r1-mcard-3">
+              <span>Criterio de aislamiento metodológico</span>
+              <p id="r1-meta-guard"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           R2. RESPALDO [OE1 · OE2]: CALIBRACIÓN 12.0 S Y SIMULADOR BANDED RIDGE
+           ==================================================================== -->
+      <section class="slide" data-slide-id="R2" data-section="Respaldo" data-backup="true"
+        data-title="Respaldo R2 · Sincronía 12.0 s en 10 sujetos y Banded Ridge">
+        <div class="slide-top-nav">
+          <div class="section-pill-group">
+            <span class="section-kicker is-backup">Respaldo para Jurado &middot; R2</span>
+            <span class="oe-badge oe1">Sincronía 6 TRs</span>
+            <span class="oe-badge oe2">Regularización por bandas</span>
+          </div>
+          <button type="button" class="jump-btn return-btn" data-return-main>
+            &larr; Volver a la exposición principal
+          </button>
+        </div>
+
+        <div class="slide-header-block" style="margin-bottom:12px;">
+          <h2 class="slide-title">Evidencia de calibración temporal (12.0 s) y penalización por banda</h2>
+        </div>
+
+        <div class="slide-body">
+          <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; flex:1; align-items:stretch;">
+
+            <!-- Izquierda: Datos reales de alineación 0..20 s en los 10 sujetos -->
+            <div class="card"
+              style="display:flex; flex-direction:column; justify-content:space-between; padding:16px 20px;">
+              <div>
+                <div
+                  style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                  <span class="card-kicker" style="color:#b8371d; margin:0;">Auditoría empírica en los 10 cerebros (0 a
+                    20 s)</span>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="ctrl-btn" data-r2lag="0">0 s</button>
+                    <button type="button" class="ctrl-btn is-on" data-r2lag="6">12 s (6 TRs óptimo)</button>
+                    <button type="button" class="ctrl-btn" data-r2lag="10">20 s</button>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                  <span id="r2-lag-readout"
+                    style="font-size:14.5px; font-weight:700; color:var(--ui-heading); min-width:185px;">
+                    Recorte: 12.0 s (6 TRs)
+                  </span>
+                  <input type="range" id="r2-lag-slider" min="0" max="10" step="1" value="6"
+                    style="flex:1; accent-color:var(--sci-bold); cursor:pointer;">
+                </div>
+              </div>
+
+              <div style="flex:1; min-height:290px; border:1px solid #e3ecf2; border-radius:9px; overflow:hidden;">
+                <canvas id="r2-lag-canvas" style="width:100%; height:100%; display:block;"></canvas>
+              </div>
+
+              <div id="r2-lag-footer" style="margin-top:8px; font-size:14px; color:#3a4650; font-weight:600;"></div>
+            </div>
+
+            <!-- Derecha: Comparación Penalización común vs. Banded Ridge con anclaje -->
+            <div class="card"
+              style="display:flex; flex-direction:column; justify-content:space-between; padding:16px 20px;">
+              <div>
+                <div
+                  style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                  <span class="card-kicker" style="color:var(--sci-ctrl); margin:0;">Efecto sobre la amplitud de pesos
+                    por banda</span>
+                  <div class="d-tabs" id="r2-ridge-tabs">
+                    <button type="button" class="d-tab-btn" data-r2rmode="single">1. Penalización común</button>
+                    <button type="button" class="d-tab-btn is-active" data-r2rmode="banded">2. Banded Ridge (7
+                      bandas)</button>
+                  </div>
+                </div>
+
+                <div id="r2-single-ctrl" hidden style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                  <span id="r2-pen-lbl" style="font-size:14px; font-weight:700; min-width:195px;">Freno común: Alto
+                    (75%)</span>
+                  <input type="range" id="r2-pen-slider" min="10" max="95" step="1" value="75"
+                    style="flex:1; accent-color:var(--sci-ctrl); cursor:pointer;">
+                </div>
+
+                <div id="r2-banded-ctrl"
+                  style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                  <span style="font-size:13.5px; font-weight:600; color:#4b5a65;">Comportamiento de la regla de
+                    anclaje:</span>
+                  <div class="d-tabs" id="r2-anchor-tabs">
+                    <button type="button" class="d-tab-btn is-active" data-r2vcase="active">Si Banda 7 mejora
+                      validación</button>
+                    <button type="button" class="d-tab-btn" data-r2vcase="pruned">Si no supera al control (0
+                      exacto)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="flex:1; min-height:290px; border:1px solid #e3ecf2; border-radius:9px; overflow:hidden;">
+                <canvas id="r2-ridge-canvas" style="width:100%; height:100%; display:block;"></canvas>
+              </div>
+
+              <div id="r2-ridge-footer" style="margin-top:8px; font-size:14px; color:#3a4650; font-weight:600;"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- BARRA DE PIE DE DIAPOSITIVA -->
+      <footer id="deck-footer-bar">
+        <div class="footer-left">
+          <span>Alejandro Montenegro Taborda &middot; Magíster en Neurociencias</span>
+          <span style="color:#94a3b8;">|</span>
+          <span id="footer-section-label" style="color:var(--ui-accent-dark);">Presentación</span>
+        </div>
+
+        <div class="footer-controls">
+          <button type="button" class="ctrl-btn" id="btn-prev" title="Anterior (←)">&#x25C0;</button>
+          <span id="slide-counter-badge">1 / 10</span>
+          <button type="button" class="ctrl-btn" id="btn-next" title="Siguiente (→)">&#x25B6;</button>
+          <button type="button" class="ctrl-btn" id="btn-grid" title="Cuadrícula de diapositivas (G)">&#x2637; Índice
+            (G)</button>
+          <button type="button" class="ctrl-btn" id="btn-notes" title="Notas y guía de 30 min (N)">Notas (N)</button>
+          <button type="button" class="ctrl-btn" id="btn-edit" title="Editar placeholders en vivo (E)">&#x270E; Editar
+            (E)</button>
+          <button type="button" class="ctrl-btn" id="btn-fs" title="Pantalla completa (F)">&#x26F6;</button>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- CAJÓN FLOTANTE DE NOTAS DEL ORADOR (TECLA N) -->
+  <aside id="speaker-notes-drawer" hidden>
+    <div class="notes-head">
+      <span id="notes-slide-tag">Notas del orador</span>
+      <button type="button" class="ctrl-btn" id="btn-close-notes"
+        style="padding:2px 8px; font-size:11px;">Cerrar</button>
+    </div>
+    <div id="notes-body-text"></div>
+  </aside>
+
+  <!-- CUADRÍCULA DE NAVEGACIÓN RÁPIDA (TECLA G) -->
+  <div id="overview-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="ov-header">
+      <h3 style="margin:0; font-size:22px;">Índice rápido de diapositivas (Sustentación + Respaldo)</h3>
+      <button type="button" class="ctrl-btn" id="btn-close-ov" style="font-size:14px; padding:6px 14px;">Cerrar
+        (Esc)</button>
+    </div>
+    <div class="ov-section-title">Exposición principal (D1 a D10 &middot; ~15 min para Presentación, Contexto y
+      Metodología)</div>
+    <div class="ov-grid" id="ov-main-grid"></div>
+    <div class="ov-section-title" style="margin-top:26px; color:#d8b4fe;">Diapositivas de respaldo ante preguntas del
+      jurado (R1 y R2)</div>
+    <div class="ov-grid" id="ov-backup-grid"></div>
+  </div>
+
+
+  <!-- ========================================================================
+       MOTOR JAVASCRIPT 100% AUTÓNOMO (ESCALADO, CONTROLES Y GRÁFICOS HIDPI)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var DECK_W = 1600;
+      var DECK_H = 900;
+      var currentScale = 1;
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var mainCount = slides.filter(function (s) { return !s.hasAttribute('data-backup'); }).length;
+      var curIdx = 0;
+      var lastMainIdx = 6; // D7 por defecto al regresar de respaldo
+
+      var stageEl = document.getElementById('deck-stage');
+      var progFill = document.getElementById('deck-progress-fill');
+      var counterBadge = document.getElementById('slide-counter-badge');
+      var footerSecLbl = document.getElementById('footer-section-label');
+      var notesDrawer = document.getElementById('speaker-notes-drawer');
+      var notesTag = document.getElementById('notes-slide-tag');
+      var notesBody = document.getElementById('notes-body-text');
+      var ovBackdrop = document.getElementById('overview-backdrop');
+
+      /* Guía de ritmo para cumplir una defensa total de ~30 minutos */
+      var SPEAKER_NOTES = {
+        D1: ['Min 0:00–1:00 · Portada', 'Saludo al jurado, presentación del título y del problema central: evaluar mediante modelos de codificación a nivel de vóxel si el tiempo gramatical finito del inglés posee capacidad predictiva única sobre la corteza durante escucha naturalista.'],
+        D2: ['Min 1:00–2:30 · Contexto neurocientífico', 'Contrastar experimentos clásicos (alta ortogonalidad, baja validez ecológica) frente a relatos reales (The Moth Radio Hour). Subrayar que en esos 9.5 s iniciales todas las propiedades acústicas, léxicas, sintácticas y verbales ocurren mezcladas (colinealidad).'],
+        D3: ['Min 2:30–4:30 · Delimitación lingüística', 'Aclarar time (conceptual) vs tense (morfología finita). En inglés la flexión finita es binaria: pasado (VBD) vs no pasado (VBP/VBZ). Resaltar por qué el habla oral obliga a controlar auxiliares (51.8%) y rescatar contracciones (19.1%).'],
+        D4: ['Min 4:30–6:00 · Pregunta y Objetivos', 'Presentar pregunta, objetivo general y cómo los 3 objetivos específicos trazan el arco completo: OE1 (representar y alinear los 7 espacios a BOLD), OE2 (estimar la ganancia única ΔR² por vóxel) y OE3 (caracterizar topografía y preferencia pasado vs no pasado).'],
+        D5: ['Min 6:00–7:15 · Mapa general de Metodología', 'Recorrer en 60 segundos las 4 columnas de izquierda a derecha para ubicar mentalmente al jurado antes de entrar a cada etapa.'],
+        D6: ['Min 7:15–8:45 · Corpus en espacio nativo y NLP [OE1]', 'Destacar que modelar en anatomía nativa (943,305 vóxeles en 10 personas) preserva fronteras funcionales individuales, y que mmBERT + char_span reconstruyen oraciones y contracciones sin alterar ni un milisegundo del audio.'],
+        D7: ['Min 8:45–10:30 · Los 7 espacios y controles de aislamiento [OE1]', 'No enumerar cada variable: enfatizar las 4 decisiones quirúrgicas que blindan el estudio (tope 80–8,000 Hz S14, control auxiliary_modal, exclusión de is_root, y LSA sobre lemas sin LLMs ni fuga). Si el jurado pregunta más tarde, abrir R1 con un clic.'],
+        D8: ['Min 10:30–12:00 · Puente hemodinámico y sincronía [OE1]', 'Explicar cómo los pulsos de 10 ms se transforman en olas vasculares de 32 s leídas cada 2.0 s, por qué se convoluciona desde t=0 y cómo se validó empíricamente el recorte de 12.0 s (6 TRs) en los 10 sujetos.'],
+        D9: ['Min 12:00–13:45 · Banded Ridge anidado y ΔR² [OE2]', 'Dejar correr la animación de las dos cajas: modelo de control (44 vars) vs modelo completo (46 vars). Subrayar la validación por historias completas, la regla de anclaje en cero exacto y presentar la única ecuación: ΔR² = R²_completo − R²_control.'],
+        D10: ['Min 13:45–15:15 · Controles biológicos, inferencia y corteza [OE2 · OE3]', 'Cerrar metodología con los 4 filtros de rigor: techo de Sahani y Linden (5–10 escuchas), 10,000 permutaciones en bloques de 20 s con doble FDR, contraprueba 5-fold en 83 historias equilibradas (52.5% / 47.5%) y mapeo nativo en PyCortex. (Quedan ~15 min limpios para Resultados y Discusión).'],
+        R1: ['Respaldo R1 · Taller interactivo de los 7 espacios', 'Usar teclas 1 a 7 o clic en las láminas. En Banda 1 mostrar el oscilograma con envolvente RMS y el espectrograma log-Mel (80–8,000 Hz) donde ambos «smoked» encienden igual la franja sibilante aguda de 4–8 kHz.'],
+        R2: ['Respaldo R2 · Evidencia de sincronía 12.0 s y Banded Ridge', 'Izquierda: curvas reales de los 10 cerebros convergiendo en 6 TRs (12.0 s). Derecha: demostración de cómo una penalización común aplasta la Banda 7 frente a Banded Ridge.']
+      };
+
+      /* Construcción automática de los mini-mapas superiores en Metodología */
+      var MINIMAP_STEPS = [
+        { idx: 0, label: 'Panorama', slideId: 'D5' },
+        { idx: 1, label: '1. Corpus y NLP', slideId: 'D6' },
+        { idx: 2, label: '2. 7 Espacios (100 Hz)', slideId: 'D7' },
+        { idx: 3, label: '3. Puente HRF (0.5 Hz)', slideId: 'D8' },
+        { idx: 4, label: '4. Modelos y ΔR²', slideId: 'D9' },
+        { idx: 5, label: '5. Inferencia y Corteza', slideId: 'D10' }
+      ];
+
+      function initMinimaps() {
+        var bars = document.querySelectorAll('[data-minimap-bar]');
+        for (var b = 0; b < bars.length; b++) {
+          var hostSlide = bars[b].closest('.slide');
+          var activeStep = parseInt(hostSlide.getAttribute('data-minimap'), 10);
+          var html = '';
+          for (var s = 0; s < MINIMAP_STEPS.length; s++) {
+            var st = MINIMAP_STEPS[s];
+            var cls = 'pm-step' + (st.idx === activeStep ? ' is-current' : (st.idx < activeStep ? ' is-done' : ''));
+            html += '<button type="button" class="' + cls + '" data-jump-slide="' + st.slideId + '">' + st.label + '</button>';
+            if (s < MINIMAP_STEPS.length - 1) html += '<span class="pm-arrow">&rarr;</span>';
+          }
+          bars[b].innerHTML = html;
+        }
+      }
+      initMinimaps();
+
+      /* Escalado proporcional exacto 16:9 */
+      function updateScale() {
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        document.body.classList.toggle('is-fullscreen', isFs);
+        var pad = isFs ? 0 : 28;
+        var sx = (window.innerWidth - pad) / DECK_W;
+        var sy = (window.innerHeight - pad) / DECK_H;
+        currentScale = Math.max(0.2, Math.min(sx, sy));
+        stageEl.style.setProperty('--deck-scale', currentScale.toFixed(4));
+        renderActiveCanvases();
+      }
+
+      /* Utilidad HiDPI consciente del factor de escala CSS para nitidez total en proyectores */
+      function prepareCanvas(canvas) {
+        var logicalW = canvas.offsetWidth || 640;
+        var logicalH = canvas.offsetHeight || 280;
+        var dpr = (window.devicePixelRatio || 1) * Math.max(1, currentScale);
+        var targetW = Math.round(logicalW * dpr);
+        var targetH = Math.round(logicalH * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, logicalW, logicalH);
+        return { ctx: ctx, w: logicalW, h: logicalH, dpr: dpr };
+      }
+
+      var canvasRenderers = {};
+
+      function renderActiveCanvases() {
+        var activeSlide = slides[curIdx];
+        if (!activeSlide) return;
+        var sid = activeSlide.getAttribute('data-slide-id');
+        if (canvasRenderers[sid]) {
+          requestAnimationFrame(function () { canvasRenderers[sid](); });
+        }
+      }
+
+      function goToSlideById(slideId, fromMainMemory) {
+        for (var i = 0; i < slides.length; i++) {
+          if (slides[i].getAttribute('data-slide-id') === slideId) {
+            if (fromMainMemory && !slides[curIdx].hasAttribute('data-backup')) {
+              lastMainIdx = curIdx;
+            }
+            goToSlide(i);
+            return;
+          }
+        }
+      }
+
+      function goToSlide(idx) {
+        var next = Math.max(0, Math.min(slides.length - 1, idx));
+        if (!slides[curIdx].hasAttribute('data-backup') && slides[next].hasAttribute('data-backup')) {
+          lastMainIdx = curIdx;
+        }
+        curIdx = next;
+        for (var i = 0; i < slides.length; i++) {
+          slides[i].classList.toggle('is-active', i === curIdx);
+        }
+
+        var s = slides[curIdx];
+        var sid = s.getAttribute('data-slide-id');
+        var isBackup = s.hasAttribute('data-backup');
+
+        if (isBackup) {
+          counterBadge.textContent = sid;
+          progFill.style.width = '100%';
+        } else {
+          counterBadge.textContent = (curIdx + 1) + ' / ' + mainCount;
+          progFill.style.width = (((curIdx + 1) / mainCount) * 100).toFixed(1) + '%';
+        }
+        footerSecLbl.textContent = s.getAttribute('data-section') + ' · ' + s.getAttribute('data-title');
+
+        var noteInfo = SPEAKER_NOTES[sid] || [sid, ''];
+        notesTag.textContent = noteInfo[0];
+        notesBody.textContent = noteInfo[1];
+
+        if (sid === 'D9' && window.__playD9Animation) {
+          window.__playD9Animation();
+        }
+        renderActiveCanvases();
+        syncOverviewHighlight();
+      }
+
+      /* Construcción de la cuadrícula de índice rápido (G) */
+      function buildOverviewGrid() {
+        var gMain = document.getElementById('ov-main-grid');
+        var gBack = document.getElementById('ov-backup-grid');
+        gMain.innerHTML = '';
+        gBack.innerHTML = '';
+
+        slides.forEach(function (s, idx) {
+          var sid = s.getAttribute('data-slide-id');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ov-item';
+          btn.setAttribute('data-ov-idx', idx);
+          btn.innerHTML =
+            '<span class="ov-num">' + sid + ' &middot; ' + s.getAttribute('data-section') + '</span>' +
+            '<span class="ov-title">' + s.getAttribute('data-title') + '</span>';
+          btn.addEventListener('click', function () {
+            ovBackdrop.hidden = true;
+            goToSlide(idx);
+          });
+          if (s.hasAttribute('data-backup')) gBack.appendChild(btn);
+          else gMain.appendChild(btn);
+        });
+      }
+      buildOverviewGrid();
+
+      function syncOverviewHighlight() {
+        var items = ovBackdrop.querySelectorAll('.ov-item');
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.toggle('is-current', parseInt(items[i].getAttribute('data-ov-idx'), 10) === curIdx);
+        }
+      }
+
+      /* Modo de edición directa en pantalla para placeholders (Tecla E) */
+      var editActive = false;
+      var btnEdit = document.getElementById('btn-edit');
+      function toggleEditMode() {
+        editActive = !editActive;
+        document.body.classList.toggle('edit-mode', editActive);
+        btnEdit.classList.toggle('is-on', editActive);
+        var slots = document.querySelectorAll('.editable-slot');
+        for (var i = 0; i < slots.length; i++) {
+          slots[i].setAttribute('contenteditable', editActive ? 'true' : 'false');
+        }
+      }
+
+      /* Controles globales de clic y teclado */
+      document.getElementById('btn-prev').addEventListener('click', function () { goToSlide(curIdx - 1); });
+      document.getElementById('btn-next').addEventListener('click', function () { goToSlide(curIdx + 1); });
+      document.getElementById('btn-grid').addEventListener('click', function () { ovBackdrop.hidden = !ovBackdrop.hidden; });
+      document.getElementById('btn-close-ov').addEventListener('click', function () { ovBackdrop.hidden = true; });
+      document.getElementById('btn-notes').addEventListener('click', function () {
+        notesDrawer.hidden = !notesDrawer.hidden;
+        this.classList.toggle('is-on', !notesDrawer.hidden);
+      });
+      document.getElementById('btn-close-notes').addEventListener('click', function () {
+        notesDrawer.hidden = true;
+        document.getElementById('btn-notes').classList.remove('is-on');
+      });
+      btnEdit.addEventListener('click', toggleEditMode);
+      document.getElementById('btn-fs').addEventListener('click', function () {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      });
+
+      document.addEventListener('click', function (e) {
+        var jmp = e.target.closest('[data-jump-slide]');
+        if (jmp) {
+          goToSlideById(jmp.getAttribute('data-jump-slide'), true);
+          return;
+        }
+        var wk = e.target.closest('[data-open-workshop]');
+        if (wk) {
+          var bIdx = parseInt(wk.getAttribute('data-open-workshop'), 10) || 0;
+          goToSlideById('R1', true);
+          if (window.__selectR1Band) window.__selectR1Band(bIdx);
+          return;
+        }
+        var ret = e.target.closest('[data-return-main]');
+        if (ret) {
+          goToSlide(lastMainIdx);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (editActive && document.activeElement && document.activeElement.classList.contains('editable-slot')) {
+          if (e.key === 'Escape') { document.activeElement.blur(); toggleEditMode(); }
+          return;
+        }
+        if (e.target && e.target.tagName === 'INPUT') return;
+
+        if (!ovBackdrop.hidden) {
+          if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') ovBackdrop.hidden = true;
+          return;
+        }
+
+        var sid = slides[curIdx].getAttribute('data-slide-id');
+        if (sid === 'R1' && e.key >= '1' && e.key <= '7' && window.__selectR1Band) {
+          window.__selectR1Band(parseInt(e.key, 10) - 1);
+          return;
+        }
+
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(curIdx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(curIdx - 1);
+        } else if (e.key === 'Backspace' && slides[curIdx].hasAttribute('data-backup')) {
+          e.preventDefault();
+          goToSlide(lastMainIdx);
+        } else if (e.key === 'g' || e.key === 'G' || e.key === 'Escape') {
+          ovBackdrop.hidden = !ovBackdrop.hidden;
+        } else if (e.key === 'n' || e.key === 'N') {
+          notesDrawer.hidden = !notesDrawer.hidden;
+          document.getElementById('btn-notes').classList.toggle('is-on', !notesDrawer.hidden);
+        } else if (e.key === 'e' || e.key === 'E') {
+          toggleEditMode();
+        } else if (e.key === 'f' || e.key === 'F') {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        }
+      });
+
+      window.addEventListener('resize', updateScale);
+      document.addEventListener('fullscreenchange', updateScale);
+
+      /* ======================================================================
+         WIDGET D3: ESQUEMA INTERACTIVO TIEMPO CONCEPTUAL VS. FINITO
+         ====================================================================== */
+      (function () {
+        var box = document.getElementById('d3-deictic-widget');
+        if (!box) return;
+        var dot = document.getElementById('d3-dot');
+        var halo = document.getElementById('d3-halo');
+        var curve = document.getElementById('d3-curve');
+        var tip = document.getElementById('d3-tip');
+        var bPast = document.getElementById('d3-box-past');
+        var bNp = document.getElementById('d3-box-np');
+        var qEl = document.getElementById('d3-quote');
+        var exEl = document.getElementById('d3-explain');
+
+        var CASES = {
+          past_match: {
+            sx: 140, dx: 170, col: '#762a83', t: 'past',
+            q: '«I reached over, and secretly undid my seatbelt.» (0.14 s)',
+            ex: 'El episodio antecede al acto de habla y las formas verbales finitas reached y undid activan directamente la categoría past (VBD).'
+          },
+          future_nonpast: {
+            sx: 505, dx: 470, col: '#1b7837', t: 'np',
+            q: '«He\'s gonna be [nice] when I get home.» (285.35 s)',
+            ex: 'La llegada pertenece al futuro conceptual de la escena, pero la forma verbal finita get carece de flexión futura y porta morfología de no pasado (non_past, VBP).'
+          },
+          hist_present: {
+            sx: 175, dx: 470, col: '#1b7837', t: 'np',
+            q: '«I see a figure up ahead.» (109.10 s)',
+            ex: 'El recuerdo ocurrió en el pasado biográfico, pero al narrarse en presente histórico la forma finita see codifica gramaticalmente no pasado (non_past, VBP).'
+          }
+        };
+
+        function setD3Case(k) {
+          var c = CASES[k] || CASES.past_match;
+          dot.setAttribute('cx', c.sx);
+          dot.setAttribute('fill', c.col);
+          halo.setAttribute('cx', c.sx);
+          halo.setAttribute('fill', c.col);
+          curve.setAttribute('d', 'M ' + c.sx + ' 82 C ' + c.sx + ' 116, ' + c.dx + ' 122, ' + c.dx + ' 148');
+          curve.setAttribute('stroke', c.col);
+          tip.setAttribute('points', (c.dx - 6) + ',142 ' + (c.dx + 6) + ',142 ' + c.dx + ',151');
+          tip.setAttribute('fill', c.col);
+          bPast.style.opacity = (c.t === 'past') ? '1' : '0.36';
+          bNp.style.opacity = (c.t === 'np') ? '1' : '0.36';
+          qEl.textContent = c.q;
+          exEl.textContent = c.ex;
+        }
+
+        box.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-d3case]');
+          if (!btn) return;
+          var all = box.querySelectorAll('[data-d3case]');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
+          setD3Case(btn.getAttribute('data-d3case'));
+        });
+
+        setD3Case('past_match');
+      })();
+
+
+      /* ======================================================================
+         WIDGET D8: CONVOLUCIÓN HRF, MUESTREO CADA 2.0 S Y RECORTE DE 12.0 S
+         ====================================================================== */
+      (function () {
+        var canvas = document.getElementById('d8-hrf-canvas');
+        var tabs = document.getElementById('d8-mode-tabs');
+        if (!canvas || !tabs) return;
+
+        var d8Mode = 'phrase';
+        var MAX_T = 26.0;
+        var VERBS = [
+          { w: 'reached', t: 0.3, d: 0.36 },
+          { w: 'undid', t: 2.5, d: 0.52 },
+          { w: 'hit', t: 5.8, d: 0.26 },
+          { w: 'flung', t: 7.6, d: 0.36 },
+          { w: 'ran', t: 9.1, d: 0.38 }
+        ];
+
+        function hrf(dt) {
+          if (dt <= 0) return 0;
+          var g1 = (Math.pow(dt, 5) * Math.exp(-dt)) / 120.0;
+          var g2 = (Math.pow(dt, 15) * Math.exp(-dt)) / (1307674368000.0 * 6.0);
+          return (g1 - g2) / 0.1755;
+        }
+
+        function sigAt(sec) {
+          if (d8Mode === 'single') return hrf(sec - 0.3);
+          var acc = 0;
+          for (var i = 0; i < VERBS.length; i++) acc += hrf(sec - VERBS[i].t) * 0.46;
+          return acc;
+        }
+
+        function renderD8() {
+          var p = prepareCanvas(canvas);
+          var ctx = p.ctx, w = p.w, h = p.h;
+          var padL = 48, padR = 24, padT = 34, padB = 38;
+          var plotW = w - padL - padR;
+          var zeroY = padT + (h - padT - padB) * 0.78;
+          var yMax = (d8Mode === 'single') ? 1.12 : 1.28;
+          var amp = (zeroY - padT) / yMax;
+
+          function tx(s) { return padL + (s / MAX_T) * plotW; }
+          function vy(v) { return zeroY - v * amp; }
+
+          /* Zona inicial recortada en BIDS (0 a 12.0 s = 6 TRs) */
+          if (d8Mode === 'phrase') {
+            var x12 = tx(12.0);
+            ctx.fillStyle = 'rgba(59, 89, 117, 0.07)';
+            ctx.fillRect(padL, padT - 8, x12 - padL, zeroY - padT + 14);
+            ctx.strokeStyle = '#3b5975';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(x12, padT - 8); ctx.lineTo(x12, zeroY + 6); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#3b5975';
+            ctx.font = '700 12px Poppins, Segoe UI, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Inicio BOLD sincronizado (t = 12.0 s / 6 TRs) →', x12 + 8, padT + 6);
+          }
+
+          /* Línea base */
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(padL + plotW, zeroY); ctx.stroke();
+
+          /* Pulsos verbales a 100 Hz y olas individuales */
+          var list = (d8Mode === 'single') ? [VERBS[0]] : VERBS;
+          for (var i = 0; i < list.length; i++) {
+            var ev = list[i];
+            var x0 = tx(ev.t), bw = Math.max(6, tx(ev.t + ev.d) - x0);
+            ctx.fillStyle = '#762a83';
+            ctx.fillRect(x0, zeroY - 28, bw, 28);
+
+            ctx.fillStyle = '#5b1f66';
+            ctx.font = '700 11.5px Poppins, Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(ev.w, x0 + bw / 2, zeroY - 34);
+
+            if (d8Mode === 'phrase') {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(118, 42, 131, 0.32)';
+              ctx.setLineDash([4, 3]);
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              for (var s = 0; s <= MAX_T; s += 0.2) {
+                var py = vy(hrf(s - ev.t) * 0.46);
+                if (s === 0) ctx.moveTo(tx(s), py); else ctx.lineTo(tx(s), py);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          /* Área y curva vascular resultante */
+          ctx.fillStyle = 'rgba(217, 72, 43, 0.11)';
+          ctx.beginPath();
+          ctx.moveTo(tx(0), zeroY);
+          for (var s1 = 0; s1 <= MAX_T; s1 += 0.15) ctx.lineTo(tx(s1), vy(sigAt(s1)));
+          ctx.lineTo(tx(MAX_T), zeroY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#d9482b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (var s2 = 0; s2 <= MAX_T; s2 += 0.15) {
+            var cx = tx(s2), cy = vy(sigAt(s2));
+            if (s2 === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+          }
+          ctx.stroke();
+
+          /* Puntos discretos del escáner cada 2.0 s (TR) */
+          for (var tr = 0; tr <= MAX_T; tr += 2) {
+            var px = tx(tr), py2 = vy(sigAt(tr));
+            var kept = (d8Mode === 'single') || (tr >= 12);
+            ctx.fillStyle = kept ? '#d9482b' : '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(px, py2, kept ? 5.8 : 4.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          /* Eje de segundos */
+          ctx.fillStyle = '#52606b';
+          ctx.font = '600 12px Poppins, Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          for (var tk = 0; tk <= 26; tk += 2) {
+            ctx.fillText(tk + ' s', tx(tk), h - 12);
+          }
+        }
+
+        tabs.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-d8mode]');
+          if (!btn) return;
+          d8Mode = btn.getAttribute('data-d8mode');
+          var all = tabs.querySelectorAll('[data-d8mode]');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
+          renderD8();
+        });
+
+        canvasRenderers['D8'] = renderD8;
+      })();
+
+
+      /* ======================================================================
+         WIDGET D9: COREOGRAFÍA DE MATRICES HACIA DOS COLUMNAS Y ΔR²
+         ====================================================================== */
+      (function () {
+        var svg = document.getElementById('d9-svg');
+        var tabs = document.getElementById('d9-step-tabs');
+        var replay = document.getElementById('d9-replay-btn');
+        if (!svg || !tabs) return;
+
+        var svgNS = 'http://www.w3.org/2000/svg';
+        function el(tag, attrs, txt) {
+          var n = document.createElementNS(svgNS, tag);
+          if (attrs) {
+            for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+          }
+          if (txt !== undefined) n.textContent = txt;
+          return n;
+        }
+
+        /* Definición de los 7 espacios como verdaderas matrices (filas x TRs) */
+        var SPACES = [
+          { name: '01 · Acústico WAV', vars: 7, h: 46, rows: 3, kind: 'cont', yUnpacked: 58 },
+          { name: '02 · Fonológico', vars: 12, h: 68, rows: 5, kind: 'bin', yUnpacked: 116 },
+          { name: '03 · Léxico-estadístico', vars: 4, h: 32, rows: 2, kind: 'cont', yUnpacked: 196 },
+          { name: '04 · Categorial + aux.', vars: 9, h: 56, rows: 4, kind: 'bin', yUnpacked: 240 },
+          { name: '05 · Sintáctico', vars: 2, h: 26, rows: 2, kind: 'disc', yUnpacked: 308 },
+          { name: '06 · Semántico LSA', vars: 10, h: 60, rows: 4, kind: 'block', yUnpacked: 346 },
+          { name: '07 · Formas finitas', vars: 2, h: 36, rows: 2, kind: 'tense', yUnpacked: 424, isT: true }
+        ];
+
+        /* Calcular posiciones Y exactas al empaquetarse en las dos columnas */
+        var yCursor = 86;
+        for (var s = 0; s < SPACES.length; s++) {
+          SPACES[s].yPacked = yCursor;
+          yCursor += SPACES[s].h + (s === 5 ? 8 : 3);
+        }
+
+        var ctrlShades = ['#e6eff7', '#bed3e6', '#7fa3c4', '#3b5975'];
+        var pastShades = ['#f3eaf6', '#9952a8', '#762a83'];
+        var npShades = ['#e8f6ee', '#3ca05b', '#1b7837'];
+
+        function cellColor(spIdx, r, c, kind) {
+          if (kind === 'tense') {
+            if (r === 0) return (c === 2 || c === 7 || c === 13 || c === 18) ? pastShades[2] : pastShades[0];
+            return (c === 4 || c === 10 || c === 15 || c === 20) ? npShades[2] : npShades[0];
+          }
+          var v = 0;
+          if (kind === 'cont') v = Math.floor((Math.sin(c * 0.6 + r + spIdx) * 0.5 + 0.5) * 4);
+          else if (kind === 'block') v = (Math.floor(c / 6) * 2 + r) % 4;
+          else if (kind === 'disc') v = (c + r) % 3 === 0 ? 3 : 1;
+          else v = ((c * 7 + r * 11 + spIdx * 3) % 9 < 2) ? 3 : 0;
+          return ctrlShades[Math.min(3, Math.max(0, v))];
+        }
+
+        function buildMatrixBlock(sp, idx, width) {
+          var g = el('g', { 'class': 'd9-anim-g' });
+          g.appendChild(el('rect', {
+            x: 0, y: 0, width: width, height: sp.h, rx: 5,
+            fill: sp.isT ? '#fcf9fd' : '#f5f9fc',
+            stroke: sp.isT ? '#762a83' : '#89a7c2',
+            'stroke-width': sp.isT ? '1.8' : '1.2'
+          }));
+
+          var nCols = 22, pad = 4, gx = 2, gy = 2;
+          var cw = (width - pad * 2 - gx * (nCols - 1)) / nCols;
+          var ch = (sp.h - pad * 2 - gy * (sp.rows - 1)) / sp.rows;
+
+          for (var r = 0; r < sp.rows; r++) {
+            for (var c = 0; c < nCols; c++) {
+              g.appendChild(el('rect', {
+                x: (pad + c * (cw + gx)).toFixed(1),
+                y: (pad + r * (ch + gy)).toFixed(1),
+                width: cw.toFixed(1),
+                height: Math.max(2, ch).toFixed(1),
+                rx: 1.3,
+                fill: cellColor(idx, r, c, sp.kind)
+              }));
+            }
+          }
+          return g;
+        }
+
+        /* Cabeceras de las dos columnas (visibles desde Paso 2) */
+        var headersG = el('g', { 'class': 'd9-anim-g' });
+        headersG.appendChild(el('text', { x: 356, y: 40, 'text-anchor': 'middle', 'font-size': '18', 'font-weight': '700', fill: '#1e2328' }, 'Modelo de control'));
+        headersG.appendChild(el('text', { x: 356, y: 60, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '600', fill: '#5c6972' }, '6 bandas concurrentes (44 vars)'));
+        headersG.appendChild(el('line', { x1: 246, y1: 72, x2: 466, y2: 72, stroke: '#3b5975', 'stroke-width': '2.5' }));
+
+        headersG.appendChild(el('text', { x: 646, y: 40, 'text-anchor': 'middle', 'font-size': '18', 'font-weight': '700', fill: '#762a83' }, 'Modelo completo'));
+        headersG.appendChild(el('text', { x: 646, y: 60, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '600', fill: '#5b2266' }, '7 bandas totales (46 vars)'));
+        headersG.appendChild(el('line', { x1: 536, y1: 72, x2: 756, y2: 72, stroke: '#762a83', 'stroke-width': '2.5' }));
+
+        /* Pies de penalización y puente de anclaje */
+        headersG.appendChild(el('text', { x: 356, y: 454, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: '#3b5975' }, '6 penalizaciones por banda'));
+        headersG.appendChild(el('text', { x: 646, y: 454, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: '#762a83' }, '7 penalizaciones por banda'));
+        headersG.appendChild(el('path', { d: 'M 356 466 C 356 492, 646 492, 646 466', fill: 'none', stroke: '#94a3b8', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
+        headersG.appendChild(el('text', { x: 501, y: 504, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: '#52606b' }, 'Regla de anclaje: inicia desde la solución exacta del control (si no mejora, Banda 7 = 0)'));
+        svg.appendChild(headersG);
+
+        /* Título del Paso 1 (cuando están desplegadas como espacios individuales) */
+        var step1Hdr = el('g', { 'class': 'd9-anim-g' });
+        step1Hdr.appendChild(el('text', { x: 500, y: 34, 'text-anchor': 'middle', 'font-size': '15', 'font-weight': '700', fill: '#3b5975' },
+          '7 espacios de características sincronizados al TR (matrices predictores × tiempo)'));
+        svg.appendChild(step1Hdr);
+
+        /* Ranura fantasma en Columna 1 para Banda 7 omitida */
+        var ghostSlot = el('g', { 'class': 'd9-anim-g' });
+        ghostSlot.appendChild(el('rect', {
+          x: 246, y: SPACES[6].yPacked, width: 220, height: SPACES[6].h, rx: 5,
+          fill: '#fafcfd', stroke: '#94a3b8', 'stroke-width': '1.5', 'stroke-dasharray': '5 4'
+        }));
+        ghostSlot.appendChild(el('text', {
+          x: 356, y: SPACES[6].yPacked + 22, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: '#64748b'
+        }, 'Formas finitas omitidas (0)'));
+        svg.appendChild(ghostSlot);
+
+        /* Etiquetas izquierdas + Bloques matriciales para Columna Control y Columna Completo */
+        var labelNodes = [], colANodes = [], colBNodes = [];
+        for (var i = 0; i < SPACES.length; i++) {
+          var sp = SPACES[i];
+          var lblG = el('g', { 'class': 'd9-anim-g' });
+          lblG.appendChild(el('text', {
+            x: 228, y: sp.h / 2 + 5, 'text-anchor': 'end',
+            'font-size': '13.5', 'font-weight': sp.isT ? '700' : '600',
+            fill: sp.isT ? '#762a83' : '#2c3842'
+          }, sp.name + ' (' + sp.vars + ')'));
+          svg.appendChild(lblG);
+          labelNodes.push(lblG);
+
+          if (!sp.isT) {
+            var blkA = buildMatrixBlock(sp, i, 220);
+            svg.appendChild(blkA);
+            colANodes.push({ node: blkA, sp: sp });
+          }
+
+          var blkB = buildMatrixBlock(sp, i, 220);
+          svg.appendChild(blkB);
+          colBNodes.push({ node: blkB, sp: sp });
+        }
+
+        /* Panel derecho (Paso 3): Predicción fuera de muestra y Ecuación ΔR² */
+        var deltaG = el('g', { 'class': 'd9-anim-g' });
+        deltaG.appendChild(el('path', { d: 'M 472 246 C 505 246, 505 162, 836 162', fill: 'none', stroke: '#5c7e9e', 'stroke-width': '1.8', 'stroke-dasharray': '4 3', opacity: '0.55' }));
+        deltaG.appendChild(el('path', { d: 'M 764 256 L 836 256', fill: 'none', stroke: '#762a83', 'stroke-width': '2.2' }));
+
+        /* Comparación de ondas fuera de muestra (Where There's Smoke) */
+        deltaG.appendChild(el('text', { x: 856, y: 58, 'font-size': '12', 'font-weight': '700', 'letter-spacing': '1', fill: '#b8371d' },
+          'EVALUACIÓN FUERA DE MUESTRA (WHERE THERE\'S SMOKE · 943,305 VÓXELES)'));
+        deltaG.appendChild(el('line', { x1: 856, y1: 72, x2: 1456, y2: 72, stroke: '#e4ecf1' }));
+
+        var dBold = '', dCtrl = '', dComp = '';
+        for (var px = 0; px <= 580; px += 5) {
+          var t = px * 0.032;
+          var wv = Math.sin(t) * 34 + Math.cos(t * 0.53 + 0.5) * 18;
+          var xC = (864 + px).toFixed(1);
+          dBold += (px === 0 ? 'M ' : ' L ') + xC + ' ' + (152 - wv - Math.sin(t * 2.4) * 5).toFixed(1);
+          dCtrl += (px === 0 ? 'M ' : ' L ') + xC + ' ' + (152 - wv * 0.89).toFixed(1);
+          dComp += (px === 0 ? 'M ' : ' L ') + xC + ' ' + (152 - wv * 0.91 + Math.cos(t * 1.6) * 1.5).toFixed(1);
+        }
+        deltaG.appendChild(el('path', { d: dBold, fill: 'none', stroke: '#f38d58', 'stroke-width': '2.8', opacity: '0.8' }));
+        deltaG.appendChild(el('path', { d: dCtrl, fill: 'none', stroke: '#3b5975', 'stroke-width': '2.2', 'stroke-dasharray': '6 4' }));
+        deltaG.appendChild(el('path', { d: dComp, fill: 'none', stroke: '#762a83', 'stroke-width': '2.3' }));
+
+        deltaG.appendChild(el('text', { x: 856, y: 226, 'font-size': '12.5', 'font-weight': '600', fill: '#5c6972' },
+          'Naranja: BOLD promediada  ·  Azul punteado: R² control (44)  ·  Púrpura: R² completo (46)'));
+
+        /* Ecuación única enmarcada con líneas editoriales limpias */
+        deltaG.appendChild(el('line', { x1: 856, y1: 262, x2: 1456, y2: 262, stroke: '#d8cae5', 'stroke-width': '1.5' }));
+        deltaG.appendChild(el('text', { x: 1156, y: 292, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', 'letter-spacing': '1.1', fill: '#762a83' },
+          'GANANCIA PREDICTIVA ÚNICA POR VÓXEL'));
+        deltaG.appendChild(el('text', {
+          x: 1156, y: 344, 'text-anchor': 'middle',
+          'font-family': 'Cambria Math, Georgia, Times New Roman, serif',
+          'font-size': '36', 'font-weight': '700', fill: '#1e2328'
+        }, 'ΔR²  =  R²_completo  −  R²_control'));
+        deltaG.appendChild(el('line', { x1: 856, y1: 374, x2: 1456, y2: 374, stroke: '#d8cae5', 'stroke-width': '1.5' }));
+
+        deltaG.appendChild(el('text', { x: 856, y: 414, 'font-size': '14.5', fill: '#2c3237' },
+          '• Validación interna agrupada por historias completas (sin fuga vascular de 32 s).'));
+        deltaG.appendChild(el('text', { x: 856, y: 442, 'font-size': '14.5', fill: '#2c3237' },
+          '• Cuantifica exactamente la varianza cortical atribuible a las formas finitas de pasado y no pasado.'));
+        svg.appendChild(deltaG);
+
+        var timers = [];
+        function clearTimers() { while (timers.length) clearTimeout(timers.pop()); }
+
+        function applyStep(step) {
+          var btns = tabs.querySelectorAll('[data-d9step]');
+          for (var b = 0; b < btns.length; b++) {
+            btns[b].classList.toggle('is-active', parseInt(btns[b].getAttribute('data-d9step'), 10) === step);
+          }
+
+          if (step === 1) {
+            /* Paso 1: Los 7 espacios desplegados como matrices individuales en el centro-izquierda */
+            step1Hdr.style.opacity = '1';
+            headersG.style.opacity = '0';
+            ghostSlot.style.opacity = '0';
+            deltaG.style.opacity = '0';
+            deltaG.style.transform = 'translateX(20px)';
+
+            for (var i = 0; i < SPACES.length; i++) {
+              labelNodes[i].style.transform = 'translate(160px, ' + SPACES[i].yUnpacked + 'px)';
+              colBNodes[i].node.style.transform = 'translate(405px, ' + SPACES[i].yUnpacked + 'px)';
+              colBNodes[i].node.style.opacity = '1';
+            }
+            for (var j = 0; j < colANodes.length; j++) {
+              colANodes[j].node.style.transform = 'translate(405px, ' + colANodes[j].sp.yUnpacked + 'px)';
+              colANodes[j].node.style.opacity = '0';
+            }
+          } else {
+            /* Paso 2 y 3: Las matrices se deslizan y ensamblan las Dos Columnas proporcionales */
+            step1Hdr.style.opacity = '0';
+            headersG.style.opacity = '1';
+            ghostSlot.style.opacity = '1';
+
+            for (var k = 0; k < SPACES.length; k++) {
+              labelNodes[k].style.transform = 'translate(0px, ' + SPACES[k].yPacked + 'px)';
+              colBNodes[k].node.style.transform = 'translate(536px, ' + SPACES[k].yPacked + 'px)';
+              colBNodes[k].node.style.opacity = '1';
+            }
+            for (var m = 0; m < colANodes.length; m++) {
+              colANodes[m].node.style.transform = 'translate(246px, ' + colANodes[m].sp.yPacked + 'px)';
+              colANodes[m].node.style.opacity = '1';
+            }
+
+            deltaG.style.opacity = (step === 3) ? '1' : '0.08';
+            deltaG.style.transform = (step === 3) ? 'translateX(0px)' : 'translateX(18px)';
+          }
+        }
+
+        function playD9() {
+          clearTimers();
+          applyStep(1);
+          timers.push(setTimeout(function () { applyStep(2); }, 950));
+          timers.push(setTimeout(function () { applyStep(3); }, 2050));
+        }
+
+        tabs.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-d9step]');
+          if (!btn) return;
+          clearTimers();
+          applyStep(parseInt(btn.getAttribute('data-d9step'), 10));
+        });
+
+        if (replay) replay.addEventListener('click', playD9);
+        window.__playD9Animation = playD9;
+        applyStep(3);
+      })();
+
+
+      /* ======================================================================
+         WIDGET R1: TALLER DE LOS 7 ESPACIOS (ESCALA DE GRISES PRAAT + TIERS
+                    ESTÉTICOS + MARCAS RMS + ÁRBOL SINTÁCTICO 2D COMPLETO)
+         ====================================================================== */
+      (function () {
+        var pillsBar = document.getElementById('r1-pills-bar');
+        var stackGroup = document.getElementById('r1-stack-layers');
+        var stackCap = document.getElementById('r1-stack-caption');
+        var kickerEl = document.getElementById('r1-stage-kicker');
+        var acWrap = document.getElementById('r1-acoustic-wrap');
+        var acCanvas = document.getElementById('r1-acoustic-canvas');
+        var svgWrap = document.getElementById('r1-svg-wrap');
+        var diagSvg = document.getElementById('r1-diag-svg');
+        var mVars = document.getElementById('r1-meta-vars');
+        var mRole = document.getElementById('r1-meta-role');
+        var mGuard = document.getElementById('r1-meta-guard');
+        var mc1 = document.getElementById('r1-mcard-1');
+        var mc2 = document.getElementById('r1-mcard-2');
+        var mc3 = document.getElementById('r1-mcard-3');
+        if (!pillsBar || !stackGroup || !acCanvas || !diagSvg) return;
+
+        /* Botón discreto para mostrar/ocultar las marcas de extracción RMS y bandas Mel sobre Praat */
+        var showAcOverlays = true;
+        var overlayBtn = document.createElement('button');
+        overlayBtn.type = 'button';
+        overlayBtn.className = 'ctrl-btn is-on';
+        overlayBtn.style.marginLeft = '12px';
+        overlayBtn.textContent = 'Franjas RMS y Mel: ON';
+        kickerEl.parentNode.appendChild(overlayBtn);
+
+        var svgNS = 'http://www.w3.org/2000/svg';
+        function el(tag, attrs, txt) {
+          var n = document.createElementNS(svgNS, tag);
+          if (attrs) {
+            for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+          }
+          if (txt !== undefined) n.textContent = txt;
+          return n;
+        }
+
+        var PLATE_NAMES = ['01 · Acústico (7)', '02 · Fonológico (12)', '03 · Léxico-est. (4)', '04 · Categorial (9)', '05 · Sintáctico (2)', '06 · Semántico (10)', '07 · Finitas (2)'];
+        var plates = [];
+        var ctrlPal = ['#dce8f3', '#99bddb', '#5686ae', '#355675'];
+
+        for (var p = 0; p < 7; p++) {
+          var px = 8 + p * 8, py = 30 + p * 34;
+          var isT = (p === 6);
+          var g = el('g', { style: 'cursor:pointer; transition:all 0.22s ease;', 'data-r1plate': String(p) });
+          g.appendChild(el('rect', {
+            x: px, y: py, width: 170, height: 42, rx: 7,
+            fill: isT ? '#faf5fc' : '#eff5fa',
+            stroke: isT ? '#762a83' : '#587e9f',
+            'stroke-width': isT ? '2' : '1.4'
+          }));
+          for (var r = 0; r < 2; r++) {
+            for (var c = 0; c < 7; c++) {
+              var fc = ctrlPal[(c * 3 + r * 5 + p * 2) % 4];
+              if (isT) fc = (r === 0 && (c === 1 || c === 4)) ? '#762a83' : ((r === 1 && (c === 2 || c === 5)) ? '#1b7837' : '#efeaf2');
+              g.appendChild(el('rect', { x: px + 8 + c * 21.5, y: py + 6 + r * 13, width: 16, height: 10, rx: 2, fill: fc }));
+            }
+          }
+          g.appendChild(el('text', {
+            x: px + 163, y: py + 37, 'text-anchor': 'end',
+            'font-size': '10.2', 'font-weight': '700', fill: isT ? '#5b1f66' : '#233f57'
+          }, PLATE_NAMES[p]));
+          stackGroup.appendChild(g);
+          plates.push(g);
+        }
+
+        var WORDS = [
+          { w: 'I', f0: 0.00, f1: 0.06, zipf: 7.4, dur: '0.14s', dep: 1, depth: 1 },
+          { w: 'smoked', f0: 0.07, f1: 0.20, zipf: 4.5, dur: '0.31s', dep: 0, depth: 0, tense: 'past', hiAc: true },
+          { w: 'seven', f0: 0.21, f1: 0.31, zipf: 5.1, dur: '0.34s', dep: 1, depth: 2 },
+          { w: 'cigarettes', f0: 0.32, f1: 0.47, zipf: 4.3, dur: '0.62s', dep: 2, depth: 1 },
+          { w: '[...]', f0: 0.48, f1: 0.53, isGap: true },
+          { w: 'people', f0: 0.54, f1: 0.64, zipf: 6.3, dur: '0.26s', dep: 0, depth: 0 },
+          { w: 'who', f0: 0.65, f1: 0.71, zipf: 6.5, dur: '0.32s', dep: 3, depth: 2 },
+          { w: 'have', f0: 0.72, f1: 0.79, zipf: 6.9, dur: '0.17s', dep: 2, depth: 2, tense: 'np' },
+          { w: 'never', f0: 0.80, f1: 0.87, zipf: 6.0, dur: '0.24s', dep: 1, depth: 2 },
+          { w: 'smoked', f0: 0.88, f1: 1.00, zipf: 4.5, dur: '0.30s', dep: 4, depth: 1, isVbn: true, hiAc: true }
+        ];
+
+        var PHON_SEGS = [
+          { t0: 0.005, t1: 0.058, ph: 'AY', kind: 'vow', f1: 720, f2: 1300, f3: 2550, amp: 0.72 },
+          { t0: 0.070, t1: 0.100, ph: 'S', kind: 'sib', amp: 0.38 },
+          { t0: 0.100, t1: 0.122, ph: 'M', kind: 'nas', f1: 280, f2: 980, f3: 2200, amp: 0.44 },
+          { t0: 0.122, t1: 0.168, ph: 'OW', kind: 'vow', f1: 470, f2: 960, f3: 2450, amp: 0.88 },
+          { t0: 0.168, t1: 0.184, ph: 'K', kind: 'sil' },
+          { t0: 0.184, t1: 0.202, ph: 'T', kind: 'bst', amp: 0.50 },
+          { t0: 0.212, t1: 0.238, ph: 'S', kind: 'sib', amp: 0.35 },
+          { t0: 0.238, t1: 0.272, ph: 'EH', kind: 'vow', f1: 580, f2: 1840, f3: 2600, amp: 0.78 },
+          { t0: 0.272, t1: 0.288, ph: 'V', kind: 'vfr', f1: 340, f2: 1500, f3: 2400, amp: 0.35 },
+          { t0: 0.288, t1: 0.310, ph: 'N', kind: 'nas', f1: 320, f2: 1450, f3: 2450, amp: 0.50 },
+          { t0: 0.320, t1: 0.346, ph: 'S', kind: 'sib', amp: 0.38 },
+          { t0: 0.346, t1: 0.372, ph: 'IH', kind: 'vow', f1: 420, f2: 1950, f3: 2650, amp: 0.68 },
+          { t0: 0.372, t1: 0.384, ph: 'G', kind: 'sil' },
+          { t0: 0.384, t1: 0.414, ph: 'ER', kind: 'vow', f1: 490, f2: 1380, f3: 1880, amp: 0.66 },
+          { t0: 0.414, t1: 0.438, ph: 'EH', kind: 'vow', f1: 570, f2: 1790, f3: 2550, amp: 0.80 },
+          { t0: 0.438, t1: 0.448, ph: 'T', kind: 'sil' },
+          { t0: 0.448, t1: 0.472, ph: 'S', kind: 'sib', amp: 0.42 },
+          { t0: 0.542, t1: 0.554, ph: 'P', kind: 'bst', amp: 0.36 },
+          { t0: 0.554, t1: 0.594, ph: 'IY', kind: 'vow', f1: 310, f2: 2320, f3: 2950, amp: 0.82 },
+          { t0: 0.594, t1: 0.608, ph: 'P', kind: 'sil' },
+          { t0: 0.608, t1: 0.638, ph: 'L', kind: 'vow', f1: 450, f2: 1080, f3: 2500, amp: 0.58 },
+          { t0: 0.650, t1: 0.670, ph: 'HH', kind: 'asp', f1: 400, f2: 1150, f3: 2400, amp: 0.25 },
+          { t0: 0.670, t1: 0.708, ph: 'UW', kind: 'vow', f1: 330, f2: 920, f3: 2350, amp: 0.70 },
+          { t0: 0.720, t1: 0.736, ph: 'HH', kind: 'asp', f1: 680, f2: 1680, f3: 2500, amp: 0.26 },
+          { t0: 0.736, t1: 0.774, ph: 'AE', kind: 'vow', f1: 730, f2: 1720, f3: 2520, amp: 0.84 },
+          { t0: 0.774, t1: 0.790, ph: 'V', kind: 'vfr', f1: 350, f2: 1450, f3: 2400, amp: 0.34 },
+          { t0: 0.800, t1: 0.818, ph: 'N', kind: 'nas', f1: 300, f2: 1550, f3: 2500, amp: 0.45 },
+          { t0: 0.818, t1: 0.846, ph: 'EH', kind: 'vow', f1: 570, f2: 1820, f3: 2560, amp: 0.74 },
+          { t0: 0.846, t1: 0.870, ph: 'ER', kind: 'vow', f1: 480, f2: 1360, f3: 1850, amp: 0.56 },
+          { t0: 0.880, t1: 0.910, ph: 'S', kind: 'sib', amp: 0.38 },
+          { t0: 0.910, t1: 0.932, ph: 'M', kind: 'nas', f1: 280, f2: 980, f3: 2200, amp: 0.44 },
+          { t0: 0.932, t1: 0.972, ph: 'OW', kind: 'vow', f1: 470, f2: 960, f3: 2450, amp: 0.86 },
+          { t0: 0.972, t1: 0.985, ph: 'K', kind: 'sil' },
+          { t0: 0.985, t1: 1.000, ph: 'T', kind: 'bst', amp: 0.49 }
+        ];
+
+        var BAND_INFO = [
+          {
+            kicker: 'Espacio 01 · Espectro acústico en escala de grises (Praat), franjas RMS (100 Hz) y tiers alineados',
+            vars: '7 continuos: rms_energy (ventanas Hann 25 ms, paso 10 ms) + mel_band_0 a mel_band_5.',
+            role: 'Modela la respuesta auditiva a la presión sonora y al espectro de formantes y fricación aguda.',
+            guard: 'Tope 8,000 Hz (Sensimetrics S14): ambos «smoked» dejan idéntica mancha oscura entre 4 y 8 kHz por /s/ y /t/.'
+          },
+          {
+            kicker: 'Espacio 02 · Fonología articulatoria de rango completo (12 rasgos binarios)',
+            vars: '12 binarios: vocalic, voiced, 4 puntos y 6 modos de articulación.',
+            role: 'Descuenta la representación fonética y articulatoria de cada fonema ARPAbet.',
+            guard: 'Excluye consonantal y voiceless por colinealidad lineal exacta y trata /h/ como fricativa glotal.'
+          },
+          {
+            kicker: 'Espacio 03 · Estadística léxica continua (4 predictores)',
+            vars: '4 continuos: word_presence, lexical_frequency (Zipf), word_length_chars y word_duration_secs.',
+            role: 'Descuenta la familiaridad léxica y brevedad acústica de palabras muy frecuentes (I, who, have).',
+            guard: 'Impide confundir el tiempo verbal con la rapidez de acceso a formas funcionales cotidianas.'
+          },
+          {
+            kicker: 'Espacio 04 · Categorías gramaticales, no finitos y auxiliaridad (9 predictores)',
+            vars: '9 binarios: 7 clases POS + non_finite_verb (VB, VBG, VBN) + auxiliary_modal (AUX, MD).',
+            role: 'Captura acciones sin tiempo en el 2.º «smoked» (VBN) y aísla la condición auxiliar en «have».',
+            guard: 'El 1.er «smoked» (VBD) permanece en 0 en las 9 columnas; auxiliary_modal controla el 51.8% de auxiliares.'
+          },
+          {
+            kicker: 'Espacio 05 · Árbol jerárquico de dependencias sintácticas en 2D (2 predictores)',
+            vars: '2 discretos: syntactic_depth (eje vertical) y dependency_distance (|i − head.i|, enlaces horizontales).',
+            role: 'Controla el esfuerzo de ensamblaje estructural de cada cláusula sobre texto con puntuación mmBERT.',
+            guard: 'Omite is_root en el nivel superior porque señalaría de forma directa al verbo finito principal.'
+          },
+          {
+            kicker: 'Espacio 06 · Semántica temática LSA sobre raíces sin flexión (10 predictores)',
+            vars: '10 continuos: semantic_dim_0 a semantic_dim_9 constantes por unidad oracional.',
+            role: 'Resume el tema conceptual («fumar cigarrillos») unificando antes las formas bajo su lema neutro.',
+            guard: 'Ajustado solo en los 83 relatos de entrenamiento (0% fuga) y sin LLMs que codifiquen tiempo verbal.'
+          },
+          {
+            kicker: 'Espacio 07 · Banda objetivo: Formas verbales finitas de pasado y no pasado (2 predictores)',
+            vars: '2 binarios excluyentes: past (VBD) y non_past (VBP, VBZ) vía char_span.',
+            role: 'Marca exclusivamente las formas verbales finitas que sitúan el evento respecto al acto de habla.',
+            guard: '1.er «smoked» → past = 1; «have» → non_past = 1; 2.º «smoked» (participio) → 0. Excluye MD y \'d.',
+            isTense: true
+          }
+        ];
+
+        function segAt(t) {
+          for (var i = 0; i < PHON_SEGS.length; i++) {
+            var s = PHON_SEGS[i];
+            if (t >= s.t0 && t <= s.t1) {
+              var u = (t - s.t0) / Math.max(0.001, s.t1 - s.t0);
+              return { seg: s, env: 0.34 + 0.66 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 0.55) };
+            }
+          }
+          return null;
+        }
+
+        function hzToMel(hz) { return 2595 * Math.log10(1 + hz / 700); }
+        function melToHz(mel) { return 700 * (Math.pow(10, mel / 2595) - 1); }
+        function detHash(a, b) {
+          var s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+          return s - Math.floor(s);
+        }
+
+        /* Escala de grises clásica de Praat: 0 energía = blanco puro (255), máxima energía = carbón (14) */
+        function praatGray(v) {
+          var x = Math.pow(Math.max(0, Math.min(1, v)), 0.78);
+          var g = Math.round(255 - x * 241);
+          return g;
+        }
+
+        function renderR1Acoustic() {
+          if (acWrap.hidden) return;
+          var p = prepareCanvas(acCanvas);
+          var ctx = p.ctx, w = p.w, h = p.h;
+          var padL = 74, padR = 64;
+          var plotW = w - padL - padR;
+
+          var oscTop = 10;
+          var tiersH = 56;
+          var availH = h - oscTop - tiersH - 18;
+          var oscH = Math.round(availH * 0.38);
+          var spTop = oscTop + oscH + 8;
+          var spH = availH - oscH - 8;
+          var tierWordTop = spTop + spH + 6;
+          var tierWordH = 27;
+          var tierPhTop = tierWordTop + tierWordH + 2;
+          var tierPhH = 22;
+
+          /* 1. OSCILOGRAMA EN ESCALA DE GRISES ESTILO PRAAT + FRANJAS RMS */
+          var oscMid = oscTop + oscH / 2;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(padL, oscTop, plotW, oscH);
+
+          /* Guías verticales sutiles de las franjas RMS (muestreo a 100 Hz) + ventana resaltada */
+          if (showAcOverlays) {
+            var nFrames = 56;
+            var fStep = plotW / nFrames;
+            ctx.fillStyle = 'rgba(4, 180, 224, 0.055)';
+            for (var rf = 0; rf < nFrames; rf += 2) {
+              ctx.fillRect(padL + rf * fStep, oscTop + 1, fStep, oscH - 2);
+            }
+            ctx.strokeStyle = 'rgba(0, 134, 179, 0.24)';
+            ctx.lineWidth = 1;
+            for (var tk = 0; tk <= nFrames; tk++) {
+              var fx = padL + tk * fStep;
+              ctx.beginPath();
+              ctx.moveTo(fx, oscTop); ctx.lineTo(fx, oscTop + 5);
+              ctx.moveTo(fx, oscTop + oscH - 5); ctx.lineTo(fx, oscTop + oscH);
+              ctx.stroke();
+            }
+
+            /* Marca explícita de una ventana RMS de 25 ms sobre el primer «smoked» */
+            var winX = padL + 0.122 * plotW, winW = fStep * 2.4;
+            ctx.fillStyle = 'rgba(0, 134, 179, 0.11)';
+            ctx.fillRect(winX, oscTop + 2, winW, oscH - 4);
+            ctx.strokeStyle = '#0077a3';
+            ctx.lineWidth = 1.3;
+            ctx.strokeRect(winX, oscTop + 2, winW, oscH - 4);
+            ctx.fillStyle = '#00698f';
+            ctx.font = '700 10.5px Poppins, Segoe UI, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Franjas RMS (ventana 25 ms · paso 10 ms)', winX + winW + 6, oscTop + 14);
+          }
+
+          ctx.strokeStyle = '#d8e0e8';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, oscMid); ctx.lineTo(padL + plotW, oscMid); ctx.stroke();
+
+          var nCols = Math.max(280, Math.floor(plotW));
+          var rmsPts = new Float32Array(nCols);
+
+          /* Onda acústica en negro carbón estilo Praat */
+          ctx.strokeStyle = '#181c20';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          for (var c = 0; c < nCols; c++) {
+            var tNorm = c / nCols;
+            var hit = segAt(tNorm);
+            var posA = 0.012, negA = 0.012;
+            var n1 = detHash(c, 1.7), n2 = detHash(c, 4.3);
+
+            if (hit && hit.seg.kind !== 'sil') {
+              var k = hit.seg.kind, baseA = hit.seg.amp * hit.env;
+              if (k === 'vow' || k === 'nas' || k === 'vfr') {
+                var glot = 0.64 + 0.36 * Math.sin(c * 0.86) * Math.cos(c * 0.27);
+                posA = baseA * glot * (0.86 + 0.20 * n1);
+                negA = baseA * glot * (0.62 + 0.24 * n2);
+              } else {
+                posA = baseA * (0.44 + 0.56 * n1);
+                negA = baseA * (0.44 + 0.56 * n2);
+              }
+            }
+            var xPx = padL + (c / nCols) * plotW;
+            var maxH = oscH * 0.44;
+            ctx.moveTo(xPx, oscMid - posA * maxH);
+            ctx.lineTo(xPx, oscMid + negA * maxH);
+            rmsPts[c] = (posA + negA) * 0.52;
+          }
+          ctx.stroke();
+
+          /* Curva envolvente rms_energy */
+          if (showAcOverlays) {
+            ctx.strokeStyle = '#0077a3';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            for (var r = 0; r < nCols; r++) {
+              var accR = 0, cntR = 0;
+              for (var wIdx = -6; wIdx <= 6; wIdx++) {
+                var kIdx = r + wIdx;
+                if (kIdx >= 0 && kIdx < nCols) { accR += rmsPts[kIdx]; cntR++; }
+              }
+              var sm = Math.log(1 + (accR / cntR) * 4.4) / Math.log(4.9);
+              var rx = padL + (r / nCols) * plotW;
+              var ry = (oscTop + oscH - 5) - sm * (oscH * 0.82);
+              if (r === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+            }
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, oscTop, plotW, oscH);
+
+          ctx.fillStyle = '#1e2328';
+          ctx.font = '700 11px Poppins, Segoe UI, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('Onda', padL - 10, oscMid - 4);
+          if (showAcOverlays) {
+            ctx.fillStyle = '#0077a3';
+            ctx.fillText('RMS', padL - 10, oscMid + 11);
+          }
+
+          /* 2. ESPECTROGRAMA DE BANDA ANCHA EN ESCALA DE GRISES CLÁSICA DE PRAAT */
+          var offW = 460, offH = 140;
+          var off = document.createElement('canvas');
+          off.width = offW; off.height = offH;
+          var octx = off.getContext('2d');
+          var img = octx.createImageData(offW, offH);
+          var data = img.data;
+
+          var melMin = hzToMel(80), melMax = hzToMel(8000);
+          var rowHz = new Float32Array(offH);
+          for (var ry2 = 0; ry2 < offH; ry2++) {
+            rowHz[ry2] = melToHz(melMin + (1 - ry2 / (offH - 1)) * (melMax - melMin));
+          }
+
+          for (var cx2 = 0; cx2 < offW; cx2++) {
+            var t2 = cx2 / offW;
+            var hInfo = segAt(t2);
+            var f0Pitch = 205 - 30 * t2;
+            var striation = 0.80 + 0.20 * Math.sin(cx2 * 2.2);
+
+            for (var cy2 = 0; cy2 < offH; cy2++) {
+              var fHz = rowHz[cy2];
+              var eVal = 0.015 + 0.035 * detHash(cx2, cy2);
+
+              if (hInfo && hInfo.seg.kind !== 'sil') {
+                var sg = hInfo.seg, ev2 = hInfo.env;
+                if (sg.kind === 'vow' || sg.kind === 'nas' || sg.kind === 'vfr') {
+                  var g0 = Math.exp(-Math.pow((fHz - f0Pitch) / 90, 2)) * 0.85;
+                  var g1 = Math.exp(-Math.pow((fHz - sg.f1) / 175, 2)) * 0.95;
+                  var g2 = Math.exp(-Math.pow((fHz - sg.f2) / 280, 2)) * (sg.kind === 'nas' ? 0.34 : 0.80);
+                  var g3 = Math.exp(-Math.pow((fHz - sg.f3) / 370, 2)) * (sg.kind === 'nas' ? 0.20 : 0.58);
+                  var harm = 0.82 + 0.18 * Math.cos((fHz / f0Pitch) * Math.PI * 2);
+                  eVal += (g0 + g1 + g2 + g3) * sg.amp * ev2 * striation * harm;
+                  if (sg.kind === 'vfr' && fHz > 3200) eVal += 0.26 * ev2 * (0.6 + 0.4 * detHash(cx2 * 2, cy2));
+                } else if (sg.kind === 'sib') {
+                  var sibBand = 1 / (1 + Math.exp(-(fHz - 3800) / 400));
+                  var peak6k = Math.exp(-Math.pow((fHz - 6100) / 1850, 2));
+                  eVal += (0.52 * sibBand + 0.48 * peak6k) * (sg.amp * 2.3) * ev2 * (0.68 + 0.38 * detHash(cx2, cy2 * 1.3));
+                } else if (sg.kind === 'bst') {
+                  var hb = fHz > 3200 ? 0.96 : 0.50;
+                  eVal += hb * (sg.amp * 1.8) * ev2 * (0.65 + 0.40 * detHash(cx2 * 1.7, cy2));
+                } else if (sg.kind === 'asp') {
+                  var hf = Math.exp(-Math.pow((fHz - sg.f2) / 640, 2)) * 0.62 + 0.20;
+                  eVal += hf * (sg.amp * 1.85) * ev2 * (0.58 + 0.45 * detHash(cx2, cy2));
+                }
+              }
+
+              var gray = praatGray(eVal);
+              var pIdx = (cy2 * offW + cx2) * 4;
+              data[pIdx] = gray;
+              data[pIdx + 1] = gray;
+              data[pIdx + 2] = gray + (gray < 245 ? 2 : 0);
+              data[pIdx + 3] = 255;
+            }
+          }
+          octx.putImageData(img, 0, 0);
+          ctx.drawImage(off, padL, spTop, plotW, spH);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, spTop, plotW, spH);
+
+          /* Marcas de las 6 bandas log-Mel y eje Hz */
+          var bandH = spH / 6;
+          ctx.font = '700 10.5px Poppins, Segoe UI, sans-serif';
+          for (var b = 0; b < 6; b++) {
+            var by = spTop + b * bandH;
+            if (showAcOverlays && b > 0) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(0, 119, 163, 0.38)';
+              ctx.setLineDash([4, 4]);
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(padL, by); ctx.lineTo(padL + plotW, by); ctx.stroke();
+              ctx.restore();
+            }
+            var mIdx = 5 - b;
+            ctx.fillStyle = showAcOverlays ? '#00698f' : '#64748b';
+            ctx.textAlign = 'right';
+            ctx.fillText('mel_' + mIdx, padL - 8, by + bandH / 2 + 4);
+          }
+
+          var hzTicks = [8000, 5200, 3200, 1800, 900, 380, 80];
+          ctx.fillStyle = '#52606b';
+          ctx.font = '600 10.5px Poppins, Segoe UI, sans-serif';
+          ctx.textAlign = 'left';
+          for (var ht = 0; ht < hzTicks.length; ht++) {
+            var ty = spTop + (ht / 6) * spH;
+            var lHz = hzTicks[ht] >= 1000 ? ((hzTicks[ht] / 1000).toFixed(1) + ' kHz') : (hzTicks[ht] + ' Hz');
+            ctx.fillText(lHz, padL + plotW + 7, Math.min(spTop + spH - 2, Math.max(spTop + 9, ty + 3)));
+          }
+
+          /* 3. TIERS ESTÉTICOS ALINEADOS (CAPAS WORD Y PHONE ESTILO DISTILL) */
+          ctx.fillStyle = '#64748b';
+          ctx.font = '700 10.5px Poppins, Segoe UI, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('word', padL - 10, tierWordTop + tierWordH / 2 + 4);
+          ctx.fillText('phone', padL - 10, tierPhTop + tierPhH / 2 + 4);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(padL, tierWordTop, plotW, tierWordH);
+          ctx.fillStyle = '#fcfdfe';
+          ctx.fillRect(padL, tierPhTop, plotW, tierPhH);
+          ctx.strokeStyle = '#d5e0e8';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padL, tierWordTop, plotW, tierWordH);
+          ctx.strokeRect(padL, tierPhTop, plotW, tierPhH);
+
+          /* Intervalos del tier word */
+          for (var wi = 0; wi < WORDS.length; wi++) {
+            var wd = WORDS[wi];
+            var wx = padL + wd.f0 * plotW;
+            var ww = (wd.f1 - wd.f0) * plotW;
+            if (wd.isGap) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '600 11px Poppins, Segoe UI, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('...', wx + ww / 2, tierWordTop + 17);
+              continue;
+            }
+            if (wd.tense === 'past') ctx.fillStyle = '#f5edf7';
+            else if (wd.tense === 'np') ctx.fillStyle = '#ebf7ef';
+            else ctx.fillStyle = '#ffffff';
+            ctx.fillRect(wx, tierWordTop + 1, ww, tierWordH - 2);
+
+            /* Líneas verticales finas de frontera alineadas con el espectrograma */
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(wx, tierWordTop); ctx.lineTo(wx, tierWordTop + tierWordH);
+            ctx.moveTo(wx + ww, tierWordTop); ctx.lineTo(wx + ww, tierWordTop + tierWordH);
+            ctx.stroke();
+
+            if (wd.tense === 'past' || wd.tense === 'np' || wd.isVbn) {
+              ctx.fillStyle = wd.tense === 'past' ? '#762a83' : (wd.tense === 'np' ? '#1b7837' : '#3b5975');
+              ctx.fillRect(wx, tierWordTop + tierWordH - 2.5, ww, 2.5);
+            }
+
+            ctx.fillStyle = wd.tense === 'past' ? '#5b1f66' : (wd.tense === 'np' ? '#14532d' : '#1e2328');
+            ctx.font = '700 12px Poppins, Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(wd.w, wx + ww / 2, tierWordTop + 17);
+          }
+
+          /* Intervalos del tier phone (ARPAbet) */
+          ctx.font = '600 9.5px ui-monospace, Consolas, monospace';
+          for (var pi = 0; pi < PHON_SEGS.length; pi++) {
+            var ps = PHON_SEGS[pi];
+            var px0 = padL + ps.t0 * plotW;
+            var pw = Math.max(2, (ps.t1 - ps.t0) * plotW);
+            var isSib = (ps.kind === 'sib' || ps.kind === 'bst');
+            if (isSib) {
+              ctx.fillStyle = '#eef4f8';
+              ctx.fillRect(px0, tierPhTop + 1, pw, tierPhH - 2);
+            }
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(px0, tierPhTop); ctx.lineTo(px0, tierPhTop + tierPhH);
+            ctx.stroke();
+            if (pw >= 11) {
+              ctx.fillStyle = isSib ? '#1e3a5f' : '#52606b';
+              ctx.textAlign = 'center';
+              ctx.fillText(ps.ph, px0 + pw / 2, tierPhTop + 14.5);
+            }
+          }
+        }
+
+        overlayBtn.addEventListener('click', function () {
+          showAcOverlays = !showAcOverlays;
+          overlayBtn.classList.toggle('is-on', showAcOverlays);
+          overlayBtn.textContent = showAcOverlays ? 'Franjas RMS y Mel: ON' : 'Franjas RMS y Mel: OFF';
+          renderR1Acoustic();
+        });
+
+        /* Diagramas vectoriales para Bandas 2 a 7 (con Árbol Sintáctico 2D completo en Banda 5) */
+        function renderR1Svg(bIdx) {
+          while (diagSvg.firstChild) diagSvg.removeChild(diagSvg.firstChild);
+
+          if (bIdx === 4) {
+            /* ==================== BANDA 5: ÁRBOL SINTÁCTICO JERÁRQUICO EN 2D ==================== */
+            var defs = el('defs');
+            var mk = el('marker', { id: 'syn-arr', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto' });
+            mk.appendChild(el('polygon', { points: '0,1.5 9,5 0,8.5', fill: '#4a7296' }));
+            defs.appendChild(mk);
+            diagSvg.appendChild(defs);
+
+            /* Guías horizontales de profundidad jerárquica (syntactic_depth = 0, 1, 2) */
+            var depthY = [78, 186, 294];
+            var depthNames = ['Profundidad 0', 'Profundidad 1', 'Profundidad 2'];
+            for (var dl = 0; dl < 3; dl++) {
+              diagSvg.appendChild(el('line', {
+                x1: 112, y1: depthY[dl], x2: 942, y2: depthY[dl],
+                stroke: '#e5edf3', 'stroke-width': '1.2', 'stroke-dasharray': '4 4'
+              }));
+              diagSvg.appendChild(el('text', {
+                x: 102, y: depthY[dl] + 4, 'text-anchor': 'end', 'font-size': '12', 'font-weight': '700', fill: '#5c7e9e'
+              }, depthNames[dl]));
+            }
+
+            /* Separador sutil entre las dos cláusulas analizadas */
+            diagSvg.appendChild(el('line', { x1: 454, y1: 24, x2: 454, y2: 332, stroke: '#e8eef3', 'stroke-width': '1.2' }));
+            diagSvg.appendChild(el('text', { x: 275, y: 24, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#64748b' },
+              'CLÁUSULA 1 · «I smoked seven cigarettes»'));
+            diagSvg.appendChild(el('text', { x: 700, y: 24, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#64748b' },
+              'CLÁUSULA 2 · «people who have never smoked»'));
+
+            /* Posiciones 2D exactas (X = orden lineal i, Y = nivel de profundidad real) */
+            var SYN_NODES = [
+              { w: 'I', x: 150, d: 1, dist: 1 },
+              { w: 'smoked', x: 242, d: 0, dist: 0, isRootVerb: true },
+              { w: 'seven', x: 326, d: 2, dist: 1 },
+              { w: 'cigarettes', x: 398, d: 1, dist: 2 },
+              { w: 'people', x: 520, d: 0, dist: 0, isRootNoun: true },
+              { w: 'who', x: 614, d: 2, dist: 3 },
+              { w: 'have', x: 708, d: 2, dist: 2 },
+              { w: 'never', x: 802, d: 2, dist: 1 },
+              { w: 'smoked', x: 896, d: 1, dist: 4, sub: '(VBN)' }
+            ];
+
+            var SYN_EDGES = [
+              { from: 1, to: 0, rel: 'nsubj · dist 1', lx: 184, ly: 130 },
+              { from: 1, to: 3, rel: 'obj · dist 2', lx: 332, ly: 130 },
+              { from: 3, to: 2, rel: 'nummod · dist 1', lx: 364, ly: 240 },
+              { from: 4, to: 8, rel: 'acl:relcl · dist 4', lx: 718, ly: 122 },
+              { from: 8, to: 5, rel: 'nsubj · dist 3', lx: 724, ly: 226 },
+              { from: 8, to: 6, rel: 'aux · dist 2', lx: 794, ly: 244 },
+              { from: 8, to: 7, rel: 'advmod · dist 1', lx: 856, ly: 256 }
+            ];
+
+            /* Aristas dirigidas curvas con etiquetas limpias */
+            for (var e = 0; e < SYN_EDGES.length; e++) {
+              var ed = SYN_EDGES[e];
+              var nA = SYN_NODES[ed.from], nB = SYN_NODES[ed.to];
+              var y1 = depthY[nA.d] + 22, y2 = depthY[nB.d] - 24;
+              var midY = (y1 + y2) / 2;
+              diagSvg.appendChild(el('path', {
+                d: 'M ' + nA.x + ' ' + y1 + ' C ' + nA.x + ' ' + midY + ', ' + nB.x + ' ' + midY + ', ' + nB.x + ' ' + y2,
+                fill: 'none', stroke: '#4a7296', 'stroke-width': '2', 'marker-end': 'url(#syn-arr)'
+              }));
+              diagSvg.appendChild(el('rect', { x: ed.lx - 44, y: ed.ly - 10, width: 88, height: 19, rx: 9.5, fill: '#ffffff', stroke: '#cbdbe8' }));
+              diagSvg.appendChild(el('text', { x: ed.lx, y: ed.ly + 3.5, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: '#2c4c6b' }, ed.rel));
+            }
+
+            /* Nodos léxicos en cada nivel jerárquico */
+            for (var ni = 0; ni < SYN_NODES.length; ni++) {
+              var nd = SYN_NODES[ni];
+              var ny = depthY[nd.d];
+              var nw = nd.w.length > 7 ? 96 : 78;
+
+              /* Sello superior mostrando por qué se excluyó is_root */
+              if (nd.isRootVerb) {
+                diagSvg.appendChild(el('rect', { x: nd.x - 74, y: ny - 46, width: 148, height: 19, rx: 9.5, fill: '#fff5f2', stroke: '#e6b3a8', 'stroke-dasharray': '3 2' }));
+                diagSvg.appendChild(el('text', { x: nd.x, y: ny - 33, 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700', fill: '#9a3412' }, 'is_root omitido (verbo finito)'));
+              }
+
+              diagSvg.appendChild(el('rect', {
+                x: nd.x - nw / 2, y: ny - 20, width: nw, height: 40, rx: 7,
+                fill: nd.isRootVerb ? '#f8f5fb' : '#ffffff',
+                stroke: nd.isRootVerb ? '#762a83' : '#6c92b4',
+                'stroke-width': '1.7'
+              }));
+              diagSvg.appendChild(el('text', {
+                x: nd.x, y: ny - 1, 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700', fill: '#1e2328'
+              }, nd.w + (nd.sub ? ' ' + nd.sub : '')));
+              diagSvg.appendChild(el('text', {
+                x: nd.x, y: ny + 14, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: '#52606b'
+              }, 'dist=' + nd.dist + ' · prof=' + nd.d));
+            }
+            return;
+          }
+
+          /* Cabecera común de palabras para Bandas 2, 3, 4, 6 y 7 */
+          for (var i = 0; i < WORDS.length; i++) {
+            var tk = WORDS[i];
+            var x = 20 + tk.f0 * 920;
+            var w = Math.max(36, (tk.f1 - tk.f0) * 920 - 4);
+            if (tk.isGap) {
+              diagSvg.appendChild(el('text', { x: x + w / 2, y: 34, 'text-anchor': 'middle', 'font-size': '15', 'font-weight': '700', fill: '#94a3b8' }, '[...]'));
+              continue;
+            }
+            var bg = '#ffffff', brd = '#cbd5e1', tc = '#1e2328';
+            if (bIdx === 6 && tk.tense === 'past') { bg = '#f5edf7'; brd = '#762a83'; tc = '#5b1f66'; }
+            else if (bIdx === 6 && tk.tense === 'np') { bg = '#ebf7ef'; brd = '#1b7837'; tc = '#14532d'; }
+            else if (bIdx === 3 && (i === 7 || i === 9)) { bg = '#eff6fb'; brd = '#3b5975'; }
+            diagSvg.appendChild(el('rect', { x: x, y: 10, width: w, height: 38, rx: 6, fill: bg, stroke: brd, 'stroke-width': '1.6' }));
+            diagSvg.appendChild(el('text', { x: x + w / 2, y: 34, 'text-anchor': 'middle', 'font-size': '14.5', 'font-weight': '700', fill: tc }, tk.w));
+          }
+
+          if (bIdx === 1) {
+            diagSvg.appendChild(el('text', { x: 20, y: 74, 'font-size': '13.5', 'font-weight': '700', fill: '#3b5975' },
+              'Secuencia ARPAbet en «smoked» (/s · m · oʊ · k · t/) y «have» (/h/ glotal) sobre rasgos linealmente independientes:'));
+            var phs = [
+              { p: '/s/', x: 200, v: [0, 0, 0, 1, 0, 0, 1, 0] },
+              { p: '/m/', x: 318, v: [0, 1, 1, 0, 0, 0, 0, 1] },
+              { p: '/oʊ/', x: 436, v: [1, 1, 0, 0, 0, 0, 0, 0] },
+              { p: '/k/', x: 554, v: [0, 0, 0, 0, 1, 1, 0, 0] },
+              { p: '/t/', x: 672, v: [0, 0, 0, 1, 0, 1, 0, 0] },
+              { p: '/h/ (glotal)', x: 790, v: [0, 0, 0, 0, 0, 0, 1, 0] }
+            ];
+            var rNames = ['vocalic', 'voiced', 'bilabial', 'dental_alveolar', 'palatal_velar', 'stop', 'fricative', 'nasal (+4 modos)'];
+            for (var ph = 0; ph < phs.length; ph++) {
+              diagSvg.appendChild(el('rect', { x: phs[ph].x, y: 86, width: 106, height: 25, rx: 4, fill: '#f1f6fa', stroke: '#9ab4cb' }));
+              diagSvg.appendChild(el('text', { x: phs[ph].x + 53, y: 103, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: '#1e3a5f' }, phs[ph].p));
+            }
+            for (var rn = 0; rn < rNames.length; rn++) {
+              var ry = 118 + rn * 27;
+              diagSvg.appendChild(el('text', { x: 188, y: ry + 17, 'text-anchor': 'end', 'font-size': '12.5', 'font-weight': '600', fill: '#37424a' }, rNames[rn]));
+              for (var pc = 0; pc < phs.length; pc++) {
+                var on = phs[pc].v[rn] === 1;
+                diagSvg.appendChild(el('rect', { x: phs[pc].x, y: ry, width: 106, height: 22, rx: 4, fill: on ? '#3b5975' : '#f1f5f9' }));
+                diagSvg.appendChild(el('text', { x: phs[pc].x + 53, y: ry + 15.5, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: on ? '#ffffff' : '#94a3b8' }, on ? '1' : '0'));
+              }
+            }
+          } else if (bIdx === 2) {
+            diagSvg.appendChild(el('text', { x: 20, y: 76, 'font-size': '13.5', 'font-weight': '700', fill: '#3b5975' },
+              'Frecuencia logarítmica de uso (escala Zipf), longitud ortográfica y duración pronunciada:'));
+            diagSvg.appendChild(el('line', { x1: 20, y1: 248, x2: 940, y2: 248, stroke: '#cbd5e1', 'stroke-width': '1.4' }));
+            for (var lw = 0; lw < WORDS.length; lw++) {
+              var tw = WORDS[lw];
+              if (tw.isGap) continue;
+              var wx2 = 20 + tw.f0 * 920, ww2 = (tw.f1 - tw.f0) * 920 - 4;
+              var cx3 = wx2 + ww2 / 2, bh = ((tw.zipf - 2.5) / 5.5) * 136;
+              var bw2 = Math.min(50, ww2 - 14);
+              diagSvg.appendChild(el('rect', { x: cx3 - bw2 / 2, y: 248 - bh, width: bw2, height: bh, rx: 4, fill: tw.zipf > 6.4 ? '#3b5975' : '#85a6c4' }));
+              diagSvg.appendChild(el('text', { x: cx3, y: 240 - bh, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: '#1e3a5f' }, tw.zipf.toFixed(1)));
+              diagSvg.appendChild(el('text', { x: cx3, y: 272, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: '#2c3842' }, tw.w.length + ' let.'));
+              diagSvg.appendChild(el('text', { x: cx3, y: 294, 'text-anchor': 'middle', 'font-size': '12', fill: '#64748b' }, tw.dur));
+            }
+          } else if (bIdx === 3) {
+            diagSvg.appendChild(el('text', { x: 20, y: 78, 'font-size': '13.5', 'font-weight': '700', fill: '#3b5975' },
+              'Separación funcional: el 1.er «smoked» vale 0; «have» activa auxiliary_modal y el 2.º «smoked» non_finite_verb:'));
+            var cRows = [
+              { lbl: '7 clases gramaticales generales (pronoun, noun, adj, adv...)', hits: [0, 2, 3, 5, 6, 8], col: '#6992b5' },
+              { lbl: 'auxiliary_modal (AUX / MD: clase funcional cerrada)', hits: [7], col: '#0086b3' },
+              { lbl: 'non_finite_verb (VB, VBG, VBN: verbo sin marca temporal)', hits: [9], col: '#2b4c69' }
+            ];
+            for (var cr = 0; cr < cRows.length; cr++) {
+              var cy3 = 112 + cr * 76;
+              diagSvg.appendChild(el('text', { x: 22, y: cy3 - 8, 'font-size': '13', 'font-weight': '700', fill: '#1e2328' }, cRows[cr].lbl));
+              for (var wi = 0; wi < WORDS.length; wi++) {
+                var wO = WORDS[wi];
+                if (wO.isGap) continue;
+                var xw = 20 + wO.f0 * 920, ww3 = Math.max(36, (wO.f1 - wO.f0) * 920 - 4);
+                var act = cRows[cr].hits.indexOf(wi) >= 0;
+                diagSvg.appendChild(el('rect', { x: xw, y: cy3, width: ww3, height: 34, rx: 5, fill: act ? cRows[cr].col : '#f1f5f9' }));
+                diagSvg.appendChild(el('text', { x: xw + ww3 / 2, y: cy3 + 22, 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700', fill: act ? '#ffffff' : '#94a3b8' }, act ? '1' : '0'));
+              }
+            }
+          } else if (bIdx === 5) {
+            diagSvg.appendChild(el('line', { x1: 24, y1: 72, x2: 936, y2: 72, stroke: '#d8e3ec' }));
+            diagSvg.appendChild(el('text', { x: 24, y: 98, 'font-size': '13', 'font-weight': '700', fill: '#3b5975' },
+              '1. Oración cerrada por mmBERT y reducida a lemas neutros (elimina toda marca morfológica de tiempo):'));
+            diagSvg.appendChild(el('text', { x: 24, y: 126, 'font-size': '15.5', 'font-weight': '700', fill: '#1e2328' },
+              'smoked → smoke   ·   seven → seven   ·   cigarettes → cigarette   ·   people → people   ·   smoked → smoke'));
+            diagSvg.appendChild(el('line', { x1: 24, y1: 146, x2: 936, y2: 146, stroke: '#d8e3ec' }));
+
+            diagSvg.appendChild(el('text', { x: 480, y: 180, 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '700', fill: '#0077a3' },
+              '↓ Proyección TF-IDF + SVD entrenada solo en los 83 relatos de ajuste (2,828 lemas · 0% fuga de datos) ↓'));
+
+            diagSvg.appendChild(el('text', { x: 24, y: 218, 'font-size': '13', 'font-weight': '700', fill: '#1e3a5f' },
+              '2. Vector temático constante durante toda la unidad oracional (semantic_dim_0 a semantic_dim_9):'));
+            var svdV = ['+0.31', '-0.14', '+0.48', '+0.09', '-0.27', '+0.19', '-0.06', '+0.22', '+0.11', '-0.18'];
+            for (var d = 0; d < 10; d++) {
+              var dx = 24 + d * 92;
+              diagSvg.appendChild(el('rect', { x: dx, y: 234, width: 82, height: 58, rx: 6, fill: d % 2 === 0 ? '#3b5975' : '#5e87ac' }));
+              diagSvg.appendChild(el('text', { x: dx + 41, y: 257, 'text-anchor': 'middle', 'font-size': '11.5', fill: '#dbeafe' }, 'dim_' + d));
+              diagSvg.appendChild(el('text', { x: dx + 41, y: 279, 'text-anchor': 'middle', 'font-size': '14.5', 'font-weight': '700', fill: '#ffffff' }, svdV[d]));
+            }
+          } else {
+            diagSvg.appendChild(el('text', { x: 20, y: 80, 'font-size': '14', 'font-weight': '700', fill: '#5b1f66' },
+              'Activación binaria exclusiva en formas verbales finitas (0 en el resto del léxico y en formas no finitas):'));
+            var yP = 118, yN = 216;
+            diagSvg.appendChild(el('text', { x: 22, y: yP - 10, 'font-size': '14', 'font-weight': '700', fill: '#762a83' },
+              'Predictor 45 · past (etiqueta VBD: formas verbales finitas de pasado)'));
+            diagSvg.appendChild(el('text', { x: 22, y: yN - 10, 'font-size': '14', 'font-weight': '700', fill: '#1b7837' },
+              'Predictor 46 · non_past (etiquetas VBP y VBZ: formas verbales finitas de no pasado)'));
+
+            for (var ti = 0; ti < WORDS.length; ti++) {
+              var tkw = WORDS[ti];
+              if (tkw.isGap) continue;
+              var txw = 20 + tkw.f0 * 920, tww = Math.max(36, (tkw.f1 - tkw.f0) * 920 - 4);
+              var isP = (tkw.tense === 'past'), isN = (tkw.tense === 'np');
+
+              diagSvg.appendChild(el('rect', { x: txw, y: yP, width: tww, height: 48, rx: 6, fill: isP ? '#762a83' : '#f5f2f7', stroke: isP ? '#581c66' : '#e2d9e8' }));
+              diagSvg.appendChild(el('text', { x: txw + tww / 2, y: yP + 30, 'text-anchor': 'middle', 'font-size': '15.5', 'font-weight': '700', fill: isP ? '#ffffff' : '#94a3b8' }, isP ? '1' : '0'));
+
+              diagSvg.appendChild(el('rect', { x: txw, y: yN, width: tww, height: 48, rx: 6, fill: isN ? '#1b7837' : '#eff6f1', stroke: isN ? '#14532d' : '#d2e4d8' }));
+              diagSvg.appendChild(el('text', { x: txw + tww / 2, y: yN + 30, 'text-anchor': 'middle', 'font-size': '15.5', 'font-weight': '700', fill: isN ? '#ffffff' : '#94a3b8' }, isN ? '1' : '0'));
+            }
+          }
+        }
+
+        var curR1Band = 0;
+        function selectR1Band(idx) {
+          curR1Band = Math.max(0, Math.min(6, idx));
+          var pills = pillsBar.querySelectorAll('[data-r1band]');
+          for (var i = 0; i < pills.length; i++) {
+            pills[i].classList.toggle('is-active', parseInt(pills[i].getAttribute('data-r1band'), 10) === curR1Band);
+          }
+          for (var p = 0; p < plates.length; p++) {
+            plates[p].style.opacity = (p === curR1Band) ? '1' : (p > curR1Band ? '0.16' : '0.28');
+            plates[p].style.transform = (p === curR1Band) ? 'translate(6px, -3px)' : 'translate(0, 0)';
+          }
+
+          var info = BAND_INFO[curR1Band];
+          stackCap.textContent = 'Espacio 0' + (curR1Band + 1) + ' activo · los otros 6 translúcidos';
+          kickerEl.textContent = info.kicker;
+          kickerEl.style.color = info.isTense ? '#762a83' : '#3b5975';
+          overlayBtn.style.display = (curR1Band === 0) ? 'inline-block' : 'none';
+
+          mVars.textContent = info.vars;
+          mRole.textContent = info.role;
+          mGuard.textContent = info.guard;
+          mc1.classList.toggle('is-tense', !!info.isTense);
+          mc2.classList.toggle('is-tense', !!info.isTense);
+          mc3.classList.toggle('is-tense', !!info.isTense);
+
+          if (curR1Band === 0) {
+            acWrap.hidden = false;
+            svgWrap.hidden = true;
+            requestAnimationFrame(renderR1Acoustic);
+          } else {
+            acWrap.hidden = true;
+            svgWrap.hidden = false;
+            renderR1Svg(curR1Band);
+          }
+        }
+
+        pillsBar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-r1band]');
+          if (b) selectR1Band(parseInt(b.getAttribute('data-r1band'), 10));
+        });
+        stackGroup.addEventListener('click', function (e) {
+          var pl = e.target.closest('[data-r1plate]');
+          if (pl) selectR1Band(parseInt(pl.getAttribute('data-r1plate'), 10));
+        });
+
+        window.__selectR1Band = selectR1Band;
+        canvasRenderers['R1'] = function () { if (curR1Band === 0) renderR1Acoustic(); };
+        selectR1Band(0);
+      })();
+      (function () {
+        var lagCanvas = document.getElementById('r2-lag-canvas');
+        var lagSlider = document.getElementById('r2-lag-slider');
+        var lagReadout = document.getElementById('r2-lag-readout');
+        var lagFooter = document.getElementById('r2-lag-footer');
+
+        var rdgCanvas = document.getElementById('r2-ridge-canvas');
+        var rdgTabs = document.getElementById('r2-ridge-tabs');
+        var singleCtrl = document.getElementById('r2-single-ctrl');
+        var bandedCtrl = document.getElementById('r2-banded-ctrl');
+        var penSlider = document.getElementById('r2-pen-slider');
+        var penLbl = document.getElementById('r2-pen-lbl');
+        var anchorTabs = document.getElementById('r2-anchor-tabs');
+        var rdgFooter = document.getElementById('r2-ridge-footer');
+        if (!lagCanvas || !rdgCanvas) return;
+
+        /* Curvas empíricas reales de R² máximo en los 10 participantes (0 a 10 TRs = 0 a 20 s) */
+        var EMP_MAX = [
+          [0.1011, 0.0635, 0.0960, 0.0995, 0.1264, 0.2174, 0.4825, 0.4001, 0.1596, 0.0820, 0.0638],
+          [0.0918, 0.0581, 0.0665, 0.1012, 0.1803, 0.2229, 0.4303, 0.4237, 0.1903, 0.0971, 0.0673],
+          [0.0960, 0.0862, 0.1353, 0.2399, 0.3154, 0.4380, 0.5491, 0.3953, 0.1590, 0.0739, 0.0756],
+          [0.1328, 0.0671, 0.0805, 0.0962, 0.1425, 0.1966, 0.3343, 0.2624, 0.1402, 0.0807, 0.0811],
+          [0.0738, 0.0710, 0.0773, 0.0914, 0.1275, 0.2328, 0.4617, 0.3704, 0.1595, 0.0920, 0.0648],
+          [0.0643, 0.0681, 0.0608, 0.0702, 0.1172, 0.2637, 0.4508, 0.3659, 0.1661, 0.0936, 0.0591],
+          [0.0724, 0.0586, 0.0678, 0.0878, 0.1402, 0.2174, 0.3514, 0.3193, 0.1607, 0.1026, 0.0680],
+          [0.0818, 0.0729, 0.0653, 0.1103, 0.1668, 0.2354, 0.2931, 0.1834, 0.0845, 0.0714, 0.0751],
+          [0.0882, 0.0674, 0.0652, 0.1007, 0.1924, 0.4385, 0.4017, 0.3320, 0.1418, 0.0707, 0.0456],
+          [0.1015, 0.0878, 0.0650, 0.0954, 0.1632, 0.3440, 0.4899, 0.3178, 0.1689, 0.1119, 0.0590]
+        ];
+
+        var curLag = 6;
+        function meanLag(l) {
+          var s = 0;
+          for (var i = 0; i < EMP_MAX.length; i++) s += EMP_MAX[i][l];
+          return s / EMP_MAX.length;
+        }
+
+        function renderR2Lag() {
+          var p = prepareCanvas(lagCanvas);
+          var ctx = p.ctx, w = p.w, h = p.h;
+          var padL = 52, padR = 24, padT = 24, padB = 34;
+          var plotW = w - padL - padR, plotH = h - padT - padB;
+
+          function lx(l) { return padL + (l / 10) * plotW; }
+          function ry(v) { return padT + plotH - (v / 0.60) * plotH; }
+
+          ctx.strokeStyle = '#edf2f6';
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 11.5px Poppins, Segoe UI, sans-serif';
+          ctx.textAlign = 'right';
+          [0, 0.20, 0.40, 0.60].forEach(function (tk) {
+            var y = ry(tk);
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+            ctx.fillText(tk.toFixed(2), padL - 8, y + 4);
+          });
+
+          ctx.fillStyle = 'rgba(217, 72, 43, 0.08)';
+          ctx.fillRect(lx(6) - plotW * 0.04, padT, plotW * 0.08, plotH);
+
+          for (var s = 0; s < EMP_MAX.length; s++) {
+            ctx.strokeStyle = 'rgba(59, 89, 117, 0.36)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (var l = 0; l <= 10; l++) {
+              if (l === 0) ctx.moveTo(lx(l), ry(EMP_MAX[s][l])); else ctx.lineTo(lx(l), ry(EMP_MAX[s][l]));
+            }
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = '#d9482b';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (var lm = 0; lm <= 10; lm++) {
+            if (lm === 0) ctx.moveTo(lx(lm), ry(meanLag(lm))); else ctx.lineTo(lx(lm), ry(meanLag(lm)));
+          }
+          ctx.stroke();
+
+          var sx = lx(curLag), sy = ry(meanLag(curLag));
+          ctx.strokeStyle = '#1e2328';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(sx, padT); ctx.lineTo(sx, padT + plotH); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = (curLag === 6) ? '#d9482b' : '#1e2328';
+          ctx.beginPath(); ctx.arc(sx, sy, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.textAlign = 'center';
+          for (var k = 0; k <= 10; k++) {
+            ctx.fillStyle = (k === 6) ? '#9a3412' : '#52606b';
+            ctx.font = (k === curLag ? '700 ' : '600 ') + '11.5px Poppins, Segoe UI, sans-serif';
+            ctx.fillText((k * 2) + ' s', lx(k), h - 11);
+          }
+
+          lagReadout.textContent = 'Recorte: ' + (curLag * 2).toFixed(1) + ' s (' + curLag + ' TRs)';
+          lagFooter.textContent = 'R² máximo promedio en los 10 sujetos: ' + meanLag(curLag).toFixed(4) +
+            (curLag === 6 ? ' (óptimo unánime: 4.7x superior a 0 s; UTS03 alcanza 0.5491).' : ' (desfase respecto al inicio físico de los HDF5).');
+        }
+
+        var rMode = 'banded', penVal = 75, vCase = 'active';
+        var RBANDS = [
+          { n: '1. Acústico (7)', b: 0.78, id: 0.66 },
+          { n: '2. Fonológico (12)', b: 0.96, id: 0.72 },
+          { n: '3. Léxico-est. (4)', b: 0.62, id: 0.66 },
+          { n: '4. Categorial (9)', b: 0.86, id: 0.68 },
+          { n: '5. Sintáctico (2)', b: 0.44, id: 0.58 },
+          { n: '6. Semántico (10)', b: 0.94, id: 0.75 },
+          { n: '7. Finitas (2)', b: 0.36, id: 0.64, isT: true }
+        ];
+
+        function renderR2Ridge() {
+          var p = prepareCanvas(rdgCanvas);
+          var ctx = p.ctx, w = p.w, h = p.h;
+          var pNorm = penVal / 100.0;
+          penLbl.textContent = 'Freno común: ' + (pNorm > 0.65 ? 'Alto' : (pNorm > 0.38 ? 'Medio' : 'Bajo')) + ' (' + penVal + '%)';
+
+          var lblW = 154, padR = 24;
+          var barMax = w - lblW - padR;
+          var rowStep = (h - 28) / 7;
+
+          for (var i = 0; i < RBANDS.length; i++) {
+            var bd = RBANDS[i];
+            var ry = 16 + i * rowStep;
+            var bh = Math.min(26, rowStep - 9);
+            var frac = (rMode === 'single')
+              ? (bd.isT ? Math.max(0.03, bd.b * Math.pow(1 - pNorm, 1.9)) : Math.max(0.14, bd.b * (1 - pNorm * 0.6)))
+              : (bd.isT ? (vCase === 'pruned' ? 0 : bd.id) : bd.id);
+
+            ctx.fillStyle = bd.isT ? '#5b1f66' : '#2c3942';
+            ctx.font = (bd.isT ? '700 ' : '600 ') + '12.5px Poppins, Segoe UI, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(bd.n, lblW - 12, ry + bh * 0.72);
+
+            ctx.fillStyle = '#edf2f7';
+            ctx.fillRect(lblW, ry, barMax, bh);
+
+            var fw = Math.round(barMax * frac);
+            if (bd.isT && fw > 0) {
+              ctx.fillStyle = '#762a83'; ctx.fillRect(lblW, ry, fw / 2, bh);
+              ctx.fillStyle = '#1b7837'; ctx.fillRect(lblW + fw / 2, ry, fw / 2, bh);
+            } else if (fw > 0) {
+              ctx.fillStyle = (rMode === 'single' && pNorm < 0.35 && bd.b > 0.8) ? '#d97706' : '#5c7e9e';
+              ctx.fillRect(lblW, ry, fw, bh);
+            } else if (bd.isT) {
+              ctx.fillStyle = '#64748b';
+              ctx.font = '700 12px Poppins, Segoe UI, sans-serif';
+              ctx.textAlign = 'left';
+              ctx.fillText('0.00000 exacto (anclaje en modelo de control)', lblW + 10, ry + bh * 0.72);
+            }
+          }
+
+          rdgFooter.textContent = (rMode === 'single')
+            ? 'Con 1 sola penalización común: al estabilizar las bandas de 10–12 predictores se aplasta la banda binaria de 2 formas finitas.'
+            : 'Con Banded Ridge: las 7 bandas compiten en igualdad de escala y la Banda 7 queda en 0 exacto donde no mejora validación.';
+        }
+
+        lagSlider.addEventListener('input', function () {
+          curLag = parseInt(lagSlider.value, 10) || 0;
+          var pbs = document.querySelectorAll('[data-r2lag]');
+          for (var i = 0; i < pbs.length; i++) pbs[i].classList.toggle('is-on', parseInt(pbs[i].getAttribute('data-r2lag'), 10) === curLag);
+          renderR2Lag();
+        });
+        document.getElementById('deck-stage').addEventListener('click', function (e) {
+          var lb = e.target.closest('[data-r2lag]');
+          if (lb) {
+            curLag = parseInt(lb.getAttribute('data-r2lag'), 10);
+            lagSlider.value = curLag;
+            var pbs = document.querySelectorAll('[data-r2lag]');
+            for (var i = 0; i < pbs.length; i++) pbs[i].classList.toggle('is-on', pbs[i] === lb);
+            renderR2Lag();
+          }
+        });
+
+        rdgTabs.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-r2rmode]');
+          if (!btn) return;
+          rMode = btn.getAttribute('data-r2rmode');
+          singleCtrl.hidden = (rMode !== 'single');
+          bandedCtrl.hidden = (rMode !== 'banded');
+          var all = rdgTabs.querySelectorAll('[data-r2rmode]');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
+          renderR2Ridge();
+        });
+        anchorTabs.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-r2vcase]');
+          if (!btn) return;
+          vCase = btn.getAttribute('data-r2vcase');
+          var all = anchorTabs.querySelectorAll('[data-r2vcase]');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-active', all[i] === btn);
+          renderR2Ridge();
+        });
+        penSlider.addEventListener('input', function () {
+          penVal = parseInt(penSlider.value, 10) || 75;
+          renderR2Ridge();
+        });
+
+        canvasRenderers['R2'] = function () { renderR2Lag(); renderR2Ridge(); };
+      })();
+
+      /* Pre-renderizado de todos los lienzos al exportar a PDF con Ctrl+P */
+      window.addEventListener('beforeprint', function () {
+        Object.keys(canvasRenderers).forEach(function (k) { canvasRenderers[k](); });
+      });
+
+      updateScale();
+      goToSlide(0);
+    })();
+  </script>
+</body>
+
+</html>
