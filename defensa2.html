@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sustentación de Tesis — Maestría en Neurociencias | Alejandro Montenegro Taborda</title>
+  <!--
+    ==========================================================================
+    SUSTENTACIÓN DE TESIS — MAESTRÍA EN NEUROCIENCIAS (UNAL) · 100% OFFLINE
+    Autor: Alejandro Montenegro Taborda (Lingüista)
+
+    NAVEGACIÓN Y ORDEN DE APARICIÓN:
+      - Flechas físicas [→] / [←] : Avanzan o retroceden paso a paso según el
+        orden programado en cada diapositiva.
+      - Botones digitales ◀ / ▶   : Avanzan o retroceden por diapositiva entera
+        (mostrando todos sus bloques de inmediato).
+      - Botón [Ordenar pasos (O)] : Permite hacer clic 1, 2, 3... sobre los
+        bloques de cualquier diapositiva para programar su orden de aparición
+        y descargar el archivo HTML actualizado para subirlo al repositorio Git.
+      - [G] Índice general  |  [N] Notas  |  [F] Pantalla completa
+      - [Backspace] Volver de Respaldo (R1–R4) a la diapositiva previa
+      - [1]..[7] En R1 cambia directamente entre las siete bandas
+    ==========================================================================
+  -->
+  <style>
+    :root {
+      --ui-accent: #04b4e0;
+      --ui-accent-dark: #007ea8;
+      --ui-accent-soft: #eef9fd;
+      --ui-text: #262d33;
+      --ui-heading: #13181d;
+      --ui-muted: #5b6872;
+      --ui-hairline: #e2eaf0;
+
+      --sci-ctrl: #3b5975;
+      --sci-ctrl-mid: #5c7e9e;
+      --sci-ctrl-soft: #f1f6fa;
+
+      --sci-past: #762a83;
+      --sci-past-soft: #f6eff8;
+      --sci-past-border: #d5b4dc;
+
+      --sci-nonpast: #1b7837;
+      --sci-nonpast-soft: #edf7f0;
+      --sci-nonpast-border: #a7d8b6;
+
+      --sci-bold: #d9482b;
+      --sci-bold-amber: #f38d58;
+
+      --font-sans: 'Poppins', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --font-serif-math: 'Cambria Math', 'STIX Two Math', 'Times New Roman', Georgia, serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    /* Blindaje global para que ningún display inline anule el atributo hidden */
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: var(--font-sans);
+      color: var(--ui-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #deck-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    #deck-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #eef3f7;
+      z-index: 40;
+    }
+
+    #deck-progress-fill {
+      height: 100%;
+      width: 5.5%;
+      background: linear-gradient(90deg, var(--ui-accent-dark) 0%, var(--ui-accent) 55%, var(--sci-past) 100%);
+      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: clamp(20px, 2.8vh, 36px) clamp(40px, 4.8vw, 88px) clamp(54px, 6.2vh, 66px);
+      display: none;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: slideFade 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cabecera superior */
+    .slide-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: clamp(8px, 1.1vh, 12px);
+      margin-bottom: clamp(12px, 1.8vh, 20px);
+      border-bottom: 1px solid var(--ui-hairline);
+      flex-shrink: 0;
+    }
+
+    .section-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-size: clamp(11.5px, 0.85vw, 13.5px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ui-accent-dark);
+    }
+
+    .section-kicker.is-results { color: var(--sci-past); }
+    .section-kicker.is-discussion { color: #9a3412; }
+    .section-kicker.is-backup { color: #5b1f66; }
+
+    .oe-tag {
+      font-size: clamp(11px, 0.8vw, 13px);
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+    }
+
+    .oe-tag.oe1 { background: var(--sci-ctrl-soft); color: var(--sci-ctrl); }
+    .oe-tag.oe2 { background: var(--sci-past-soft); color: var(--sci-past); }
+    .oe-tag.oe3 { background: #fef2ee; color: #b8371d; }
+
+    .oe-filter-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f4f8fb;
+      padding: 3px;
+      border-radius: 99px;
+    }
+
+    .oe-filter-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: clamp(11px, 0.8vw, 12.5px);
+      font-weight: 600;
+      color: #55636e;
+      padding: 4px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .oe-filter-btn:hover { color: var(--ui-heading); }
+    .oe-filter-btn.is-active[data-oe-filter="all"] { background: #ffffff; color: var(--ui-heading); border-color: #cbd8e3; font-weight: 700; }
+    .oe-filter-btn.is-active[data-oe-filter="oe1"] { background: var(--sci-ctrl); color: #ffffff; font-weight: 700; }
+    .oe-filter-btn.is-active[data-oe-filter="oe2"] { background: var(--sci-past); color: #ffffff; font-weight: 700; }
+    .oe-filter-btn.is-active[data-oe-filter="oe3"] { background: var(--sci-bold); color: #ffffff; font-weight: 700; }
+
+    .pipeline-minimap { display: flex; align-items: center; gap: 4px; }
+    .pm-step {
+      appearance: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: clamp(11px, 0.8vw, 13px);
+      font-weight: 600;
+      color: #82929e;
+      padding: 4px 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pm-step:hover { color: var(--ui-heading); }
+    .pm-step.is-current { color: var(--ui-heading); border-bottom-color: var(--ui-accent-dark); font-weight: 700; }
+    .pm-step.is-done { color: var(--sci-ctrl); }
+    .pm-arrow { color: #c0cdd6; font-size: 11px; user-select: none; }
+
+    .slide-header-block {
+      margin-bottom: clamp(14px, 2.2vh, 24px);
+      flex-shrink: 0;
+    }
+
+    .slide-title {
+      font-size: clamp(27px, 2.4vw, 40px);
+      line-height: 1.18;
+      font-weight: 700;
+      color: var(--ui-heading);
+      margin: 0 0 6px 0;
+      letter-spacing: -0.018em;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(15.5px, 1.24vw, 20px);
+      line-height: 1.42;
+      color: var(--ui-muted);
+      margin: 0;
+      font-weight: 400;
+      max-width: 96ch;
+    }
+
+    /* Ritmo vertical equilibrado (sin empujar extremos dejando huecos vacíos en medio) */
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(22px, 3.4vh, 38px);
+    }
+
+    .slide-body.fill-stretch {
+      justify-content: stretch;
+    }
+
+    /* Retículas editoriales abiertas */
+    .ed-cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(32px, 4vw, 66px);
+      align-items: start;
+      min-height: 0;
+    }
+
+    .ed-cols-2.fill-v {
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .ed-cols-2.ratio-37-63 {
+      grid-template-columns: 0.37fr 0.63fr;
+    }
+
+    .ed-cols-2.with-rule > div:first-child {
+      padding-right: clamp(20px, 2.4vw, 40px);
+      border-right: 1px solid var(--ui-hairline);
+    }
+
+    .ed-cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(26px, 3vw, 48px);
+      align-items: start;
+    }
+
+    .ed-cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(20px, 2.3vw, 36px);
+      align-items: start;
+    }
+
+    .ed-col-rule {
+      padding-top: clamp(12px, 1.7vh, 18px);
+      border-top: 1px solid var(--ui-hairline);
+      position: relative;
+    }
+
+    .ed-col-rule::before {
+      content: "";
+      position: absolute;
+      top: -1.5px;
+      left: 0;
+      width: 42px;
+      height: 3px;
+      background: var(--ui-accent-dark);
+    }
+
+    .ed-col-rule.rule-ctrl::before { background: var(--sci-ctrl); }
+    .ed-col-rule.rule-past::before { background: var(--sci-past); }
+    .ed-col-rule.rule-nonpast::before { background: var(--sci-nonpast); }
+    .ed-col-rule.rule-bold::before { background: var(--sci-bold); }
+
+    .ed-num {
+      font-size: clamp(11.5px, 0.85vw, 13.5px);
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ui-accent-dark);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .ed-heading {
+      font-size: clamp(19px, 1.55vw, 25px);
+      font-weight: 700;
+      color: var(--ui-heading);
+      margin: 0 0 9px 0;
+      line-height: 1.25;
+    }
+
+    .ed-text {
+      font-size: clamp(15.5px, 1.22vw, 19.5px);
+      line-height: 1.54;
+      color: var(--ui-text);
+      margin: 0;
+    }
+
+    .ed-stat-big {
+      font-size: clamp(26px, 2.25vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ui-heading);
+      line-height: 1.12;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ed-list {
+      margin: 10px 0 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.4vh, 16px);
+    }
+
+    .ed-list li {
+      font-size: clamp(15.5px, 1.2vw, 19.2px);
+      line-height: 1.5;
+      color: var(--ui-text);
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .ed-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.6em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ui-accent-dark);
+    }
+
+    .ed-quote-band {
+      border-top: 1px solid var(--ui-hairline);
+      border-bottom: 1px solid var(--ui-hairline);
+      padding: clamp(14px, 2vh, 22px) 0;
+    }
+
+    .cite-ref { color: var(--ui-muted); font-size: 0.9em; }
+
+    .mark-past {
+      color: var(--sci-past);
+      font-weight: 700;
+      border-bottom: 2px solid var(--sci-past-border);
+      padding: 0 2px;
+    }
+
+    .mark-nonpast {
+      color: var(--sci-nonpast);
+      font-weight: 700;
+      border-bottom: 2px solid var(--sci-nonpast-border);
+      padding: 0 2px;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 600;
+      color: #1e3a5f;
+      background: #f2f6fa;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Tablas académicas booktabs */
+    .tufte-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1.8px solid var(--ui-heading);
+      border-bottom: 1.8px solid var(--ui-heading);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(14px, 1.06vw, 16.5px);
+    }
+
+    .tufte-table th {
+      text-align: left;
+      padding: 10px 11px;
+      font-weight: 700;
+      color: var(--ui-heading);
+      border-bottom: 1px solid #94a3b8;
+      line-height: 1.25;
+      vertical-align: bottom;
+    }
+
+    .tufte-table td {
+      padding: 9px 11px;
+      color: var(--ui-text);
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tufte-table th.num,
+    .tufte-table td.num { text-align: right; }
+
+    .tufte-table tr.summary-row td {
+      border-top: 1.2px solid #94a3b8;
+      border-bottom: none;
+      font-weight: 700;
+      color: var(--ui-heading);
+      background: #fafcfd;
+    }
+
+    /* Tabla amplia de R4 para aprovechar toda la altura de la diapositiva */
+    .tufte-table.r4-full-table {
+      font-size: clamp(13.5px, 1.02vw, 16px);
+    }
+
+    .tufte-table.r4-full-table th {
+      padding: 12px 10px;
+    }
+
+    .tufte-table.r4-full-table td {
+      padding: clamp(10px, 1.45vh, 15px) 10px;
+    }
+
+    /* Mapas planos 2D */
+    .flatmap-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .flatmap-frame {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    .flatmap-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .flatmap-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px dashed #cbd8e3;
+      border-bottom: 1px dashed #cbd8e3;
+      background: #fafcfe;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .link-action {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 1.5px solid #9ad6ea;
+      color: var(--ui-accent-dark);
+      font-family: inherit;
+      font-size: clamp(13px, 1vw, 15.5px);
+      font-weight: 700;
+      padding: 2px 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .link-action:hover { color: var(--ui-heading); border-bottom-color: var(--ui-heading); }
+    .link-action.return-link { color: var(--sci-past); border-bottom-color: var(--sci-past-border); }
+
+    .d-tabs {
+      display: inline-flex;
+      background: #f2f6f9;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .d-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #55636e;
+      font-family: inherit;
+      font-size: clamp(11.5px, 0.86vw, 13.5px);
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .d-tab-btn.is-active {
+      background: #ffffff;
+      color: var(--ui-heading);
+      box-shadow: 0 1px 3px rgba(15, 25, 35, 0.09);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       SISTEMA DE SECUENCIACIÓN DE BLOQUES CON FLECHAS DEL TECLADO (ORDENAR PASOS)
+       ========================================================================== */
+    [data-step-id] {
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    body:not(.order-mode) [data-step-id].is-step-hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    body.order-mode [data-step-id] {
+      outline: 2px dashed #7cc4e8;
+      outline-offset: 6px;
+      border-radius: 6px;
+      cursor: pointer !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+    }
+
+    body.order-mode [data-step-id]:hover {
+      outline-color: #0284c7;
+      background-color: rgba(4, 180, 224, 0.04);
+    }
+
+    .step-order-badge {
+      display: none;
+      position: absolute;
+      top: -12px;
+      right: -10px;
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .step-order-badge.is-assigned {
+      background: #762a83;
+    }
+
+    body.order-mode .step-order-badge {
+      display: inline-block;
+    }
+
+    #sequencer-toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9200;
+      background: rgba(15, 23, 34, 0.96);
+      color: #f8fafc;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 99px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      font-size: 13px;
+    }
+
+    .seq-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .seq-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .seq-btn.save-html-btn { background: #0284c7; border-color: #38bdf8; font-weight: 700; }
+    .seq-btn.save-html-btn:hover { background: #0369a1; }
+
+    /* Portada UNAL + LISI */
+    .cover-wrap { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(6px, 1.2vh, 18px) 0; }
+    .cover-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding-bottom: clamp(14px, 2.2vh, 24px); border-bottom: 1px solid var(--ui-hairline); }
+    .cover-inst-text { font-size: clamp(12.5px, 1vw, 15.5px); line-height: 1.5; color: var(--sci-ctrl); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .cover-inst-text span { display: block; font-weight: 500; color: var(--ui-muted); letter-spacing: 0.02em; text-transform: none; font-size: 0.96em; margin-top: 2px; }
+    .cover-logos-pair { display: flex; align-items: center; gap: clamp(20px, 2.4vw, 34px); }
+    .cover-logos-pair img { height: clamp(60px, 8.4vh, 94px); width: auto; max-width: 220px; object-fit: contain; display: block; }
+    .cover-logo-divider { width: 1px; height: clamp(42px, 5.8vh, 66px); background: var(--ui-hairline); }
+    .cover-hero { max-width: 1180px; margin: auto 0; padding: clamp(14px, 2.2vh, 28px) 0; }
+    .cover-main-title { font-size: clamp(31px, 2.95vw, 48px); line-height: 1.18; font-weight: 700; color: var(--ui-heading); margin: 0 0 clamp(16px, 2.4vh, 26px) 0; letter-spacing: -0.02em; }
+    .cover-rule { width: 64px; height: 3.5px; background: var(--ui-accent); margin-bottom: clamp(16px, 2.4vh, 26px); }
+    .cover-candidate-name { font-size: clamp(22px, 1.8vw, 29px); font-weight: 700; color: var(--ui-heading); margin: 0; }
+    .cover-candidate-cred { font-size: clamp(14.5px, 1.15vw, 18.5px); font-weight: 500; color: var(--ui-muted); margin: 3px 0 clamp(14px, 2vh, 22px) 0; }
+    .cover-statutory { font-size: clamp(15px, 1.2vw, 19px); color: #3d4a54; line-height: 1.48; margin: 0; }
+    .cover-bottom-credits { display: grid; grid-template-columns: 1.1fr 1.1fr 1.15fr 0.65fr; gap: 24px; padding-top: clamp(14px, 2vh, 22px); border-top: 1px solid var(--ui-hairline); font-size: clamp(13.5px, 1.02vw, 16px); line-height: 1.46; }
+    .cover-credit-lbl { display: block; font-size: 0.74em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: #74828c; margin-bottom: 3px; }
+    .cover-affil { display: block; font-size: 0.88em; color: var(--ui-muted); }
+
+    /* Elementos interactivos de Metodología y R1 */
+    .d5-node-g { cursor: pointer; transition: opacity 0.26s ease; }
+    .d5-node-g:hover .d5-surface { stroke: var(--ui-heading); }
+    .d5-edge { fill: none; stroke-dasharray: 7 5; animation: dashFlow 1.3s linear infinite; transition: opacity 0.26s ease; }
+    @keyframes dashFlow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+    .d7-band-row {
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #ebf0f5;
+      padding: clamp(9px, 1.35vh, 14px) 6px;
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      align-items: baseline;
+      gap: 10px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, padding-left 0.15s ease;
+    }
+
+    .d7-band-row:hover { background: #f6fafd; padding-left: 11px; }
+    .d7-band-num { font-family: var(--font-mono); font-size: clamp(12.5px, 0.95vw, 14.5px); font-weight: 700; color: var(--sci-ctrl); }
+    .d7-band-name { font-size: clamp(14.5px, 1.12vw, 18px); color: var(--ui-heading); }
+    .d7-band-name small { display: block; color: var(--ui-muted); font-size: 0.84em; margin-top: 1px; }
+    .d7-band-vars { font-family: var(--font-mono); font-size: clamp(13px, 1vw, 15.5px); font-weight: 700; color: var(--sci-ctrl); }
+    .d7-band-row.is-target { border-top: 1.5px solid var(--sci-past-border); border-bottom: 1.5px solid var(--sci-past-border); margin-top: 4px; }
+
+    .d9-anim-g {
+      transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .r1-pills-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .r1-pill {
+      appearance: none;
+      font-family: inherit;
+      font-size: clamp(11.5px, 0.86vw, 13.5px);
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 99px;
+      border: 1px solid #d0dce6;
+      background: transparent;
+      color: #42515c;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .r1-pill:hover { border-color: var(--sci-ctrl); color: var(--ui-heading); }
+    .r1-pill.is-active { background: var(--sci-ctrl); border-color: var(--sci-ctrl); color: #ffffff; font-weight: 700; }
+    .r1-pill.is-tense.is-active { background: linear-gradient(90deg, var(--sci-past) 0%, var(--sci-nonpast) 100%); border-color: var(--sci-past); color: #ffffff; }
+
+    .r1-workshop-grid { flex: 1; display: grid; grid-template-columns: 278px minmax(0, 1fr); gap: 26px; align-items: stretch; min-height: 0; }
+    .r1-stack-panel { border-right: 1px solid var(--ui-hairline); padding-right: 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+    .r1-stage-panel { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; }
+    .r1-summary-strip { display: grid; grid-template-columns: 1fr 1.15fr 1.25fr; gap: 28px; padding-top: 10px; border-top: 1px solid var(--ui-hairline); flex-shrink: 0; }
+    .r1-meta-item span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sci-ctrl); margin-bottom: 2px; }
+    .r1-meta-item.is-tense span { color: var(--sci-past); }
+    .r1-meta-item p { font-size: clamp(13px, 0.96vw, 15px); line-height: 1.42; color: var(--ui-text); margin: 0; }
+
+    /* Footer, Notas y Cuadrícula */
+    #deck-footer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 42px;
+      padding: 0 clamp(40px, 4.8vw, 88px);
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #edf2f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ui-muted);
+      z-index: 35;
+    }
+
+    .footer-left { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+    .footer-controls { display: flex; align-items: center; gap: 6px; }
+    .ctrl-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid #d5e0e8;
+      color: #3a4852;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .ctrl-btn:hover { border-color: var(--ui-accent-dark); color: var(--ui-accent-dark); }
+    .ctrl-btn.is-on { background: var(--ui-heading); border-color: var(--ui-heading); color: #ffffff; }
+    #slide-counter-badge { font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; color: var(--ui-heading); min-width: 72px; text-align: center; }
+
+    #speaker-notes-drawer {
+      position: fixed;
+      bottom: 52px;
+      right: 24px;
+      width: min(510px, calc(100vw - 48px));
+      background: rgba(15, 23, 34, 0.95);
+      backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 14px 18px;
+      z-index: 9000;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+      font-size: 13.5px;
+      line-height: 1.52;
+    }
+
+    .notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7dd3fc; }
+
+    #overview-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 34, 0.90);
+      backdrop-filter: blur(6px);
+      z-index: 9500;
+      padding: 28px 46px;
+      overflow-y: auto;
+      color: #f8fafc;
+    }
+
+    .ov-header { max-width: 1380px; margin: 0 auto 16px auto; display: flex; justify-content: space-between; align-items: center; }
+    .ov-section-title { max-width: 1380px; margin: 16px auto 8px auto; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #7dd3fc; }
+    .ov-grid { max-width: 1380px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
+    .ov-item { appearance: none; text-align: left; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 11px 13px; color: #f1f5f9; font-family: inherit; cursor: pointer; transition: all 0.14s ease; }
+    .ov-item:hover { background: rgba(255, 255, 255, 0.14); border-color: #38bdf8; }
+    .ov-item.is-current { background: rgba(4, 180, 224, 0.24); border-color: #04b4e0; }
+    .ov-num { display: block; font-size: 11px; font-weight: 700; color: #7dd3fc; margin-bottom: 3px; }
+    .ov-title { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.32; }
+
+    @page { size: 16in 9in; margin: 0; }
+    @media print {
+      html, body { height: auto; overflow: visible !important; }
+      #deck-stage { position: static !important; width: 100% !important; height: auto !important; }
+      #deck-progress-track, #deck-footer-bar, #speaker-notes-drawer, #overview-backdrop, #sequencer-toolbar { display: none !important; }
+      .slide { position: relative !important; display: flex !important; width: 16in !important; height: 9in !important; page-break-after: always; break-after: page; padding-bottom: 26px !important; }
+      [data-step-id] { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="deck-stage">
+
+    <div id="deck-progress-track">
+      <div id="deck-progress-fill"></div>
+    </div>
+
+    <!-- ====================================================================
+         D1. PORTADA INSTITUCIONAL (UNAL + LISI)
+         ==================================================================== -->
+    <section class="slide is-active" data-slide-id="D1" data-section="Presentación"
+      data-title="Portada de sustentación">
+      <div class="cover-wrap">
+        <header class="cover-top-bar">
+          <div class="cover-inst-text">
+            Universidad Nacional de Colombia &middot; Sede Bogotá
+            <span>Facultad de Medicina, Instituto de Genética &middot; Maestría en Neurociencias</span>
+          </div>
+          <div class="cover-logos-pair">
+            <img src="img/unal.png" alt="Escudo Universidad Nacional de Colombia">
+            <div class="cover-logo-divider" aria-hidden="true"></div>
+            <img src="img/lisi.png" alt="Logo Laboratorio de Investigación en Sistemas Inteligentes (LISI)">
+          </div>
+        </header>
+
+        <div class="cover-hero">
+          <h1 class="cover-main-title">
+            Tiempo verbal del inglés durante la escucha de habla naturalista: modelado de codificación a nivel de
+            vóxel de la señal BOLD cortical
+          </h1>
+          <div class="cover-rule"></div>
+          <p class="cover-candidate-name">Alejandro Montenegro Taborda</p>
+          <p class="cover-candidate-cred">Lingüista</p>
+          <p class="cover-statutory">
+            Trabajo de grado presentado como requisito parcial para optar al título de:
+            <strong>Magíster en Neurociencias</strong>
+          </p>
+        </div>
+
+        <div class="cover-bottom-credits">
+          <div>
+            <span class="cover-credit-lbl">Director</span>
+            <b>Luis Fernando Niño Vásquez, Ph.&nbsp;D.</b>
+            <span class="cover-affil">Universidad Nacional de Colombia</span>
+          </div>
+          <div>
+            <span class="cover-credit-lbl">Codirector</span>
+            <b>Pablo Alexander Reyes Gavilán, Ph.&nbsp;D.</b>
+            <span class="cover-affil">Pontificia Universidad Javeriana</span>
+          </div>
+          <div>
+            <span class="cover-credit-lbl">Línea y grupo de investigación</span>
+            <b>Comportamiento Humano</b>
+            <span class="cover-affil">Laboratorio de Investigación en Sistemas Inteligentes (LISI)</span>
+          </div>
+          <div>
+            <span class="cover-credit-lbl">Lugar y fecha</span>
+            <b>Bogotá, Colombia</b>
+            <span class="cover-affil">Abril de 2027</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         D2. CONTEXTO 1: DE LOS PARADIGMAS CONTROLADOS AL HABLA CONTINUA
+         ==================================================================== -->
+    <section class="slide" data-slide-id="D2" data-section="Contexto"
+      data-title="De los paradigmas controlados al habla continua">
+      <div class="slide-top-nav">
+        <div class="section-pill-group">
+          <span class="section-kicker">Contexto y Problema &middot; 1 de 3</span>
+        </div>
+        <span style="font-size:13px; color:var(--ui-muted);">Neurobiología naturalista del lenguaje y respuesta hemodinámica</span>
+      </div>
+
+      <div class="slide-header-block">
+        <h2 class="slide-title">De los paradigmas controlados a la comprensión de habla continua</h2>
+        <p class="slide-subtitle">
+          El registro con narraciones completas sustituye el aislamiento experimental previo por un control estadístico
+          explícito posterior <span class="cite-ref">(Hamilton y Huth, 2020; Nastase et al., 2020)</span>.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="ed-cols-2 with-rule">
+          <div class="ed-col-rule rule-ctrl" data-step-id="d2-b1">
+            <span class="ed-num" style="color:var(--sci-ctrl);">01 &middot; Paradigmas discretos de laboratorio</span>
+            <h3 class="ed-heading">Pares mínimos y estímulos aislados</h3>
+            <ul class="ed-list">
+              <li>Listas de palabras o juicios gramaticales explícitos presentados sobre un fondo vacío <span class="cite-ref">(Tyler et al., 2005; Leminen et al., 2019)</span>.</li>
+              <li>Maximizan el contraste sobre un único rasgo manipulado, pero restringen la <b>validez ecológica</b> frente a la comprensión cotidiana.</li>
+            </ul>
+          </div>
+
+          <div class="ed-col-rule rule-bold" data-step-id="d2-b2">
+            <span class="ed-num" style="color:#b8371d;">02 &middot; Modelado VEM en habla naturalista</span>
+            <h3 class="ed-heading">Dos restricciones técnicas acopladas</h3>
+            <ul class="ed-list">
+              <li><b>Colinealidad temporal:</b> cada verbo finito coocurre con energía acústica, fonemas, frecuencia léxica, clase gramatical, sintaxis y tema.</li>
+              <li><b>Lentitud hemodinámica:</b> cada volumen (<span class="code-inline">TR = 2.0 s</span>) integra varios segundos de actividad vascular, atenuando eventos gramaticales breves.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ed-quote-band" data-step-id="d2-b3">
+          <span class="ed-num">Apertura de wheretheressmoke (0.01 a 9.46 s) &middot; Niveles concurrentes</span>
+          <p style="font-size:clamp(18px, 1.5vw, 23px); font-style:italic; color:var(--ui-heading); margin:4px 0 8px 0;">
+            «I <span class="mark-past">reached</span> over, and secretly <span class="mark-past">undid</span> my
+            seatbelt. And when his foot <span class="mark-past">hit</span> the brake at the red light, I
+            <span class="mark-past">flung</span> open the door and I <span class="mark-past">ran</span>.»
+          </p>
+          <p style="font-size:clamp(13.5px, 1.05vw, 16px); color:var(--ui-muted); margin:0;">
+            Vacío empírico: establecer si la flexión temporal finita conserva una <b>contribución predictiva única</b>
+            una vez descontados los niveles acústico, subléxico, léxico, sintáctico y semántico <span class="cite-ref">(Visconti di Oleggio Castello et al., 2026)</span>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         D3. CONTEXTO 2: TIEMPO CONCEPTUAL Y TIEMPO VERBAL FINITO EN INGLÉS
+         ==================================================================== -->
+    <section class="slide" data-slide-id="D3" data-section="Contexto"
+      data-title="Tiempo conceptual y formas verbales finitas en inglés">
+      <div class="slide-top-nav">
+        <div class="section-pill-group">
+          <span class="section-kicker">Marco Teórico &middot; 2 de 3</span>
+        </div>
+        <span style="font-size:13px; color:var(--ui-muted);">Delimitación cognitiva y morfosintáctica (Sección 2.3)</span>
+      </div>
+
+      <div class="slide-header-block">
+        <h2 class="slide-title">Tiempo conceptual (<i>time</i>) frente a tiempo verbal finito (<i>tense</i>) en inglés</h2>
+        <p class="slide-subtitle">
+          El tiempo conceptual moviliza redes semánticas y episódicas lentas <span class="cite-ref">(Addis, 2020; Evans, 2013)</span>;
+          el tiempo gramatical ancla deícticamente el verbo mediante una oposición flexiva binaria <span class="cite-ref">(Comrie, 1985; Huddleston y Pullum, 2002)</span>.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="ed-cols-2 with-rule">
+          <div data-step-id="d3-b1">
+            <span class="ed-num" style="color:var(--sci-past);">Categoría 01 &middot; Pasado finito (VBD)</span>
+            <h3 class="ed-heading">Anterioridad respecto a la enunciación</h3>
+            <p class="ed-text" style="margin-bottom:8px;">
+              Formas finitas de verbos léxicos y auxiliares primarios realizadas con sufijo regular (<i>-ed</i>), cambio
+              vocálico irregular o raíces supletivas (<i>was, were, had, did</i>).
+            </p>
+            <p style="font-size:clamp(14px, 1.08vw, 17px); color:var(--ui-muted); font-style:italic; margin:0;">
+              Cadena verbal: «I <span class="mark-past">was</span> crying» frente a «She<span class="mark-nonpast">'s</span> crying».
+            </p>
+          </div>
+
+          <div data-step-id="d3-b2">
+            <span class="ed-num" style="color:var(--sci-nonpast);">Categoría 02 &middot; No pasado finito (VBP y VBZ)</span>
+            <h3 class="ed-heading">Dominio no anterior y presente narrativo</h3>
+            <p class="ed-text" style="margin-bottom:8px;">
+              Formas finitas sin afijo visible y con sufijo <i>-s</i> (3.ª sing.). Excluye formas no finitas
+              (infinitivo, gerundio <i>-ing</i>, participio) y auxiliares modales invariables (<i>will, can, could</i>).
+            </p>
+            <p style="font-size:clamp(14px, 1.08vw, 17px); color:var(--ui-muted); font-style:italic; margin:0;">
+              Abarca simultaneidad, habitualidad, usos prospectivos y <b>presente narrativo</b>.
+            </p>
+          </div>
+        </div>
+
+        <div class="ed-cols-4" data-step-id="d3-b3">
+          <div class="ed-col-rule rule-ctrl">
+            <span class="ed-num" style="color:var(--sci-ctrl);">Rasgo oral 01</span>
+            <h4 class="ed-heading" style="font-size:18px;">Coincidencia formal</h4>
+            <p class="ed-text" style="font-size:15px;">
+              Formas como <i>smoked</i> o <i>work</i> coinciden superficialmente entre usos finitos, participios no finitos y sustantivos <span class="cite-ref">(Biber et al., 2021)</span>.
+            </p>
+          </div>
+          <div class="ed-col-rule rule-ctrl">
+            <span class="ed-num" style="color:var(--sci-ctrl);">Rasgo oral 02</span>
+            <h4 class="ed-heading" style="font-size:18px;">Heterogeneidad flexiva</h4>
+            <p class="ed-text" style="font-size:15px;">
+              Combina sufijos alveolares (<i>-s, -ed</i>), formas base sin marca, cambios vocálicos y raíces supletivas (<i>is/was</i>).
+            </p>
+          </div>
+          <div class="ed-col-rule rule-past">
+            <span class="ed-num" style="color:var(--sci-past);">Rasgo oral 03</span>
+            <h4 class="ed-heading" style="font-size:18px;">Auxiliares y contracciones</h4>
+            <p class="ed-text" style="font-size:15px;">
+              Alta proporción en auxiliares/cópulas frecuentes (<i>be, have, do</i>) y fusión sintáctica en contracciones (<i>she's, didn't</i>).
+            </p>
+          </div>
+          <div class="ed-col-rule rule-nonpast">
+            <span class="ed-num" style="color:var(--sci-nonpast);">Rasgo oral 04</span>
+            <h4 class="ed-heading" style="font-size:18px;">Presente narrativo</h4>
+            <p class="ed-text" style="font-size:15px;">
+              Alternancia dinámica del pasado al presente narrativo dentro de una misma historia autobiográfica oral.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         D4. PLANTEAMIENTO: PREGUNTA Y OBJETIVOS
+         ==================================================================== -->
+    <section class="slide" data-slide-id="D4" data-section="Contexto"
+      data-title="Pregunta de investigación y objetivos">
+      <div class="slide-top-nav">
+        <div class="section-pill-group">
+          <span class="section-kicker">Planteamiento del Problema &middot; 3 de 3</span>
+        </div>
+        <span style="font-size:13px; color:var(--ui-muted);">Secciones 1.3 y 1.5</span>
+      </div>
+
+      <div class="slide-body">
+        <div style="padding-left: clamp(18px, 1.8vw, 28px); border-left: 3.5px solid var(--ui-accent);" data-step-id="d4-b1">
+          <span class="ed-num">Pregunta de investigación</span>
+          <p style="font-size:clamp(21px, 1.88vw, 30px); font-style:italic; font-weight:600; line-height:1.36; color:var(--ui-heading); margin:0;">
+            «¿En qué medida las formas verbales finitas de pasado y no pasado del inglés predicen de manera única la
+            señal BOLD cortical durante la escucha de habla naturalista, al controlar las propiedades acústicas y
+            lingüísticas concurrentes?»
+          </p>
+        </div>
+
+        <div class="ed-quote-band" data-step-id="d4-b2">
+          <span class="ed-num">Objetivo general</span>
+          <p style="font-size:clamp(18px, 1.5vw, 23.5px); font-weight:600; line-height:1.42; color:var(--ui-heading); margin:0;">
+            Determinar la capacidad predictiva única de las formas verbales finitas de pasado y no pasado del inglés
+            sobre la señal BOLD cortical durante la escucha de habla naturalista, al controlar las propiedades
+            acústicas y lingüísticas concurrentes.
+          </p>
+        </div>
+
+        <div class="ed-cols-3" data-step-id="d4-b3">
+          <div class="ed-col-rule rule-ctrl">
+            <span class="ed-num" style="color:var(--sci-ctrl);">Objetivo específico 01</span>
+            <p class="ed-text">
+              Representar las formas verbales finitas de pasado y no pasado junto con las propiedades acústicas y
+              lingüísticas concurrentes del habla en espacios de características alineados a la señal BOLD.
+            </p>
+          </div>
+          <div class="ed-col-rule rule-past">
+            <span class="ed-num" style="color:var(--sci-past);">Objetivo específico 02</span>
+            <p class="ed-text">
+              Estimar a nivel de vóxel la ganancia predictiva única de las formas verbales finitas de pasado y no
+              pasado en modelos de codificación de la señal BOLD cortical.
+            </p>
+          </div>
+          <div class="ed-col-rule rule-bold">
+            <span class="ed-num" style="color:#b8371d;">Objetivo específico 03</span>
+            <p class="ed-text">
+              Caracterizar la distribución espacial de la ganancia predictiva única y de la preferencia relativa
+              entre pasado y no pasado sobre la superficie cortical de cada participante.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         D5. METODOLOGÍA (PANORAMA): FLUJO GENERAL CORREGIDO EN MÁRGENES
+         ==================================================================== -->
+    <section class="slide" data-slide-id="D5" data-section="Metodología" data-minimap="0"
+      data-title="Flujo computacional y estadístico implementado">
+      <div class="slide-top-nav">
+        <div class="section-pill-group">
+          <span class="section-kicker">Metodología &middot; Panorama</span>
+          <div class="oe-filter-bar" id="d5-oe-filter" role="group">
+            <button type="button" class="oe-filter-btn is-active" data-oe-filter="all">Todos</button>
+            <button type="button" class="oe-filter-btn" data-oe-filter="oe1">OE1 &middot; Representación</button>
+            <button type="button" class="oe-filter-btn" data-oe-filter="oe2">OE2 &middot; Ganancia única</button>
+            <button type="button" class="oe-filter-btn" data-oe-filter="oe3">OE3 &middot; Mapas planos 2D</button>
+          </div>
+        </div>
+        <div class="pipeline-minimap" data-minimap-bar></div>
+      </div>
+
+      <div class="slide-header-block" style="margin-bottom:4px;">
+        <h2 class="slide-title">Flujo computacional y estadístico implementado (Figura 3-1)</h2>
+        <p class="slide-subtitle">
+          Filtra arriba por objetivo específico o haz clic en cualquier módulo para abrir su diapositiva.
+        </p>
+      </div>
+
+      <div class="slide-body fill-stretch">
+        <svg id="d5-pipeline-svg" viewBox="0 0 1480 530" width="100%" height="100%">
+          <defs>
+            <marker id="mk-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,1.5 9,5 0,8.5" fill="#007ea8" /></marker>
+            <marker id="mk-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,1.5 9,5 0,8.5" fill="#762a83" /></marker>
+            <marker id="mk-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,1.5 9,5 0,8.5" fill="#d9482b" /></marker>
+          </defs>
+
+          <path class="d5-edge" data-oes="oe1" d="M 234 218 C 266 218, 264 108, 294 108" stroke="#007ea8" stroke-width="2.1" marker-end="url(#mk-c)" />
+          <path class="d5-edge" data-oes="oe1 oe2" d="M 234 282 C 266 282, 264 456, 304 456 L 594 456" stroke="#d9482b" stroke-width="2.1" marker-end="url(#mk-b)" />
+          <line class="d5-edge" data-oes="oe1" x1="422" y1="172" x2="422" y2="210" stroke="#007ea8" stroke-width="2" marker-end="url(#mk-c)" />
+          <path class="d5-edge" data-oes="oe1" d="M 544 108 C 574 108, 572 140, 596 140" stroke="#007ea8" stroke-width="2.1" marker-end="url(#mk-c)" />
+          <path class="d5-edge" data-oes="oe1" d="M 544 268 C 574 268, 572 240, 596 240" stroke="#007ea8" stroke-width="2.1" marker-end="url(#mk-c)" />
+          <line class="d5-edge" data-oes="oe1" x1="726" y1="326" x2="726" y2="372" stroke="#007ea8" stroke-width="2.1" marker-end="url(#mk-c)" />
+          <path class="d5-edge" data-oes="oe2" d="M 852 418 C 886 418, 878 196, 906 196" stroke="#762a83" stroke-width="2.2" marker-end="url(#mk-p)" />
+          <line class="d5-edge" data-oes="oe2" x1="852" y1="456" x2="906" y2="456" stroke="#d9482b" stroke-width="2.1" marker-end="url(#mk-b)" />
+          <line class="d5-edge" data-oes="oe2" x1="1152" y1="184" x2="1202" y2="184" stroke="#762a83" stroke-width="2.3" marker-end="url(#mk-p)" />
+          <path class="d5-edge" data-oes="oe2" d="M 1152 438 C 1182 438, 1176 242, 1202 242" stroke="#007ea8" stroke-width="2.1" marker-end="url(#mk-c)" />
+          <line class="d5-edge" data-oes="oe3" x1="1336" y1="298" x2="1336" y2="350" stroke="#d9482b" stroke-width="2.2" marker-end="url(#mk-b)" />
+
+          <!-- Etiqueta acotada dentro del corredor libre x=280..585 (cero solapamiento con N5) -->
+          <text class="d5-node-g" data-oes="oe1 oe2" x="434" y="442" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b8371d">
+            Series BOLD en espacio nativo (HDF5: data / individual_repeats)
+          </text>
+
+          <!-- N1 -->
+          <g class="d5-node-g" data-oes="oe1" data-jump-slide="D6">
+            <rect class="d5-surface" x="14" y="180" width="220" height="136" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="14" y1="180" x2="234" y2="180" stroke="#3b5975" stroke-width="3" />
+            <path d="M 32 212 L 32 242 A 15 5.5 0 0 0 62 242 L 62 212 Z" fill="#e6f1f8" stroke="#3b5975" stroke-width="1.4" />
+            <ellipse cx="47" cy="212" rx="15" ry="5.5" fill="#d0e4f4" stroke="#3b5975" stroke-width="1.4" />
+            <text x="74" y="218" font-size="15" font-weight="700" fill="#13181d">OpenNeuro</text>
+            <text x="74" y="237" font-size="14" font-weight="700" fill="#007ea8">ds003020 v4.0.0</text>
+            <text x="32" y="274" font-size="13" fill="#475569">10 participantes &middot; 3 T</text>
+            <text x="32" y="295" font-size="12.5" font-weight="600" fill="#3b5975">WAV &middot; TextGrid &middot; HDF5</text>
+          </g>
+
+          <!-- N2: Incluye el nombre del modelo de puntuación -->
+          <g class="d5-node-g" data-oes="oe1" data-jump-slide="D6">
+            <rect class="d5-surface" x="300" y="44" width="244" height="128" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="300" y1="44" x2="544" y2="44" stroke="#007ea8" stroke-width="3" />
+            <text x="316" y="72" font-size="14.5" font-weight="700" fill="#13181d">Restauración lingüística</text>
+            <text x="316" y="94" font-size="12.5" fill="#475569">Conversión TextGrids Praat</text>
+            <text x="316" y="114" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#1e3a5f">Horizon-Labs/multilingual-</text>
+            <text x="316" y="130" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#1e3a5f">punctuation-truecase-base</text>
+            <text x="316" y="152" font-size="12.5" font-weight="600" fill="#007ea8">spaCy en_core_web_trf</text>
+          </g>
+
+          <!-- N3 -->
+          <g class="d5-node-g" data-oes="oe1" data-jump-slide="D7">
+            <rect class="d5-surface" x="300" y="214" width="244" height="110" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="300" y1="214" x2="544" y2="214" stroke="#3b5975" stroke-width="3" />
+            <text x="316" y="242" font-size="14.5" font-weight="700" fill="#13181d">Espacio LSA sin fuga</text>
+            <text x="316" y="266" font-size="13" fill="#475569">TF-IDF + SVD sobre lemas</text>
+            <text x="316" y="287" font-size="13" font-weight="600" fill="#3b5975">Solo 83 historias de ajuste</text>
+          </g>
+
+          <!-- N4 -->
+          <g class="d5-node-g" data-oes="oe1" data-jump-slide="D7">
+            <rect class="d5-surface" x="602" y="46" width="250" height="280" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="602" y1="46" x2="852" y2="46" stroke="#3b5975" stroke-width="3" />
+            <text x="618" y="76" font-size="15" font-weight="700" fill="#13181d">Siete bandas a 100 Hz</text>
+            <text x="618" y="96" font-size="12.5" fill="#5b6872">46 predictores (paso de 10 ms)</text>
+            <line x1="618" y1="108" x2="836" y2="108" stroke="#eaeff4" />
+            <text x="618" y="131" font-size="12.8" fill="#2c3842">1. Acústica (WAV / Mel)</text><text x="836" y="131" text-anchor="end" font-size="13" font-weight="700" fill="#3b5975">7</text>
+            <text x="618" y="156" font-size="12.8" fill="#2c3842">2. Fonológico-articulatoria</text><text x="836" y="156" text-anchor="end" font-size="13" font-weight="700" fill="#3b5975">12</text>
+            <text x="618" y="181" font-size="12.8" fill="#2c3842">3. Léxico-estadística</text><text x="836" y="181" text-anchor="end" font-size="13" font-weight="700" fill="#3b5975">4</text>
+            <text x="618" y="206" font-size="12.8" fill="#2c3842">4. Léxico-categorial</text><text x="836" y="206" text-anchor="end" font-size="13" font-weight="700" fill="#3b5975">9</text>
+            <text x="618" y="231" font-size="12.8" fill="#2c3842">5. Sintáctica (sin nodo raíz)</text><text x="836" y="231" text-anchor="end" font-size="13" font-weight="700" fill="#3b5975">2</text>
+            <text x="618" y="256" font-size="12.8" fill="#2c3842">6. Léxico-semántica (LSA)</text><text x="836" y="256" text-anchor="end" font-size="13" font-weight="700" fill="#3b5975">10</text>
+            <line x1="618" y1="272" x2="836" y2="272" stroke="#dfcbe6" />
+            <circle cx="624" cy="296" r="4.5" fill="#762a83" /><circle cx="637" cy="296" r="4.5" fill="#1b7837" />
+            <text x="650" y="301" font-size="13.2" font-weight="700" fill="#13181d">7. Tiempo verbal finito</text><text x="836" y="301" text-anchor="end" font-size="13.5" font-weight="700" fill="#762a83">2</text>
+          </g>
+
+          <!-- N5 -->
+          <g class="d5-node-g" data-oes="oe1" data-jump-slide="D8">
+            <rect class="d5-surface" x="602" y="378" width="250" height="124" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="602" y1="378" x2="852" y2="378" stroke="#d9482b" stroke-width="3" />
+            <text x="618" y="406" font-size="14.5" font-weight="700" fill="#13181d">Transformación vascular</text>
+            <path d="M 618 440 Q 640 440, 654 414 Q 668 396, 686 428 Q 702 448, 730 440 L 834 440" fill="none" stroke="#d9482b" stroke-width="2.2" />
+            <circle cx="662" cy="411" r="3" fill="#13181d" /><circle cx="694" cy="434" r="3" fill="#13181d" /><circle cx="726" cy="440" r="3" fill="#13181d" />
+            <text x="618" y="468" font-size="12.5" fill="#475569">HRF 32 s &middot; polifásico a TR = 2.0 s</text>
+            <text x="618" y="489" font-size="12.5" font-weight="700" fill="#b8371d">Recorte de 6 TR (12.0 s) y puntajes z</text>
+          </g>
+
+          <!-- N6 -->
+          <g class="d5-node-g" data-oes="oe2" data-jump-slide="D9">
+            <rect class="d5-surface" x="912" y="62" width="240" height="244" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="912" y1="62" x2="1152" y2="62" stroke="#762a83" stroke-width="3" />
+            <text x="1032" y="88" text-anchor="middle" font-size="14.5" font-weight="700" fill="#13181d">Cresta por bandas anidada</text>
+            <text x="1032" y="107" text-anchor="middle" font-size="12" fill="#5b6872">CV interna (3 pliegues por historia)</text>
+            <text x="978" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3b5975">Control (44)</text>
+            <rect x="944" y="146" width="68" height="96" rx="3" fill="#cbdceb" />
+            <rect x="944" y="246" width="68" height="22" rx="3" fill="none" stroke="#94a3b8" stroke-dasharray="3 2" />
+            <text x="1086" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#762a83">Completo (46)</text>
+            <rect x="1052" y="146" width="68" height="96" rx="3" fill="#cbdceb" />
+            <rect x="1052" y="246" width="32" height="22" rx="3" fill="#762a83" />
+            <rect x="1088" y="246" width="32" height="22" rx="3" fill="#1b7837" />
+            <text x="1032" y="290" text-anchor="middle" font-size="12" font-weight="600" fill="#5b6872">100 sorteos Dirichlet emparejados</text>
+          </g>
+
+          <!-- N7 -->
+          <g class="d5-node-g" data-oes="oe2" data-jump-slide="D10">
+            <rect class="d5-surface" x="912" y="378" width="240" height="124" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="912" y1="378" x2="1152" y2="378" stroke="#3b5975" stroke-width="3" />
+            <text x="928" y="408" font-size="14.5" font-weight="700" fill="#13181d">Reproducibilidad y CV</text>
+            <text x="928" y="433" font-size="12.5" fill="#475569">Techo de ruido (M = 5 o 10)</text>
+            <text x="928" y="456" font-size="12.5" fill="#475569">CV externa de cinco pliegues</text>
+            <text x="928" y="479" font-size="12" font-weight="600" fill="#3b5975">Narraciones equilibradas</text>
+          </g>
+
+          <!-- N8: Caja ensanchada (258 px) con holgura lateral para la ecuación -->
+          <g class="d5-node-g" data-oes="oe2 oe3" data-jump-slide="D10">
+            <rect class="d5-surface" x="1208" y="62" width="258" height="236" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="1208" y1="62" x2="1466" y2="62" stroke="#762a83" stroke-width="3" />
+            <text x="1337" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#762a83">Ganancia predictiva única</text>
+            <text x="1337" y="131" text-anchor="middle" font-family="Cambria Math, Times New Roman, Georgia, serif" font-size="19.5" font-weight="700" fill="#13181d">
+              <tspan font-style="italic">&Delta;R</tspan><tspan dy="-7" font-size="12">2</tspan><tspan dy="7"> = </tspan><tspan font-style="italic">R</tspan><tspan dy="-7" font-size="12">2</tspan><tspan dy="10" dx="-4" font-family="Poppins, Segoe UI, sans-serif" font-size="10" font-weight="600">completo</tspan><tspan dy="-3"> &minus; </tspan><tspan font-style="italic">R</tspan><tspan dy="-7" font-size="12">2</tspan><tspan dy="10" dx="-4" font-family="Poppins, Segoe UI, sans-serif" font-size="10" font-weight="600">control</tspan>
+            </text>
+            <line x1="1226" y1="156" x2="1448" y2="156" stroke="#eaeff4" />
+            <text x="1226" y="184" font-size="12.5" font-weight="600" fill="#13181d">10 000 permutaciones</text>
+            <text x="1226" y="205" font-size="12" fill="#5b6872">Bloques de 10 TR (20 s)</text>
+            <text x="1226" y="235" font-size="12.5" font-weight="700" fill="#b8371d">Doble control FDR (q &lt; 0.05)</text>
+            <text x="1226" y="256" font-size="11.5" fill="#5b6872">Corteza completa y confiable</text>
+          </g>
+
+          <!-- N9 -->
+          <g class="d5-node-g" data-oes="oe3" data-jump-slide="D10">
+            <rect class="d5-surface" x="1208" y="356" width="258" height="146" rx="8" fill="#ffffff" stroke="#cfdce6" stroke-width="1.4" />
+            <line x1="1208" y1="356" x2="1466" y2="356" stroke="#d9482b" stroke-width="3" />
+            <text x="1337" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#13181d">Mapas planos 2D (PyCortex)</text>
+            <g transform="translate(1252, 393)">
+              <path d="M 8 38 C 4 14, 28 2, 56 6 C 78 10, 82 26, 78 44 C 70 54, 48 60, 26 56 C 14 53, 10 44, 8 38 Z" fill="#eef2f6" stroke="#8594a3" stroke-width="1.3" />
+              <ellipse cx="48" cy="34" rx="18" ry="8" fill="#762a83" opacity="0.82" transform="rotate(-8 48 34)" />
+              <path d="M 162 38 C 166 14, 142 2, 114 6 C 92 10, 88 26, 92 44 C 100 54, 122 60, 144 56 C 156 53, 160 44, 162 38 Z" fill="#eef2f6" stroke="#8594a3" stroke-width="1.3" />
+              <ellipse cx="122" cy="34" rx="18" ry="8" fill="#1b7837" opacity="0.82" transform="rotate(8 122 34)" />
+            </g>
+            <text x="1337" y="481" text-anchor="middle" font-size="12" font-weight="600" fill="#5b2266">Seis capas en espacio nativo</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+
+    <!-- ====================================================================
+         D6. METODOLOGÍA [OE1]: CONJUNTO DE DATOS Y RESTAURACIÓN LINGÜÍSTICA
+         ==================================================================== -->
+    <section class="slide" data-slide-id="D6" data-section="Metodología" data-minimap="1"
+      data-title="Conjunto de datos, partición y restauración lingüística">
+      <div class="slide-top-nav">
+        <div class="section-pill-group">
+          <span class="section-kicker">Metodología</span>
+          <span class="oe-tag oe1">Objetivo específico 1</span>
+        </div>
+        <div class="pipeline-minimap" data-minimap-bar></div>
+      </div>
+
+      <div class="slide-header-block">
+        <h2 class="slide-title">Conjunto de datos experimental, partición y restauración lingüística</h2>
+        <p class="slide-subtitle">
+          Modelado individualizado en espacio anatómico nativo y correspondencia exacta uno a uno con los límites
+          acústicos <span class="cite-ref">(Secciones 3.1 y 3.2)</span>.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="ed-cols-2 with-rule">
+          <div class="ed-col-rule rule-bold" data-step-id="d6-b1">
+            <span class="ed-num" style="color:#b8371d;">01 &middot; Repositorio ds003020 v4.0.0 (LeBel et al., 2023, 2026)</span>
+            <h3 class="ed-heading">Espacio anatómico nativo y partición sin fuga</h3>
+            <ul class="ed-list">
+              <li><b>Cohorte:</b> 10 adultos (<span class="code-inline">sub-UTS01</span> a <span class="code-inline">sub-UTS10</span>; 21–34 años) en resonador de 3 T (<span class="code-inline">TR = 2.0 s</span>) escuchando <i>The Moth Radio Hour</i>.</li>
+              <li><b>Sin deformación grupal:</b> series BOLD corticales en anatomía nativa; cada individuo opera como unidad completa de replicación.</li>
+              <li><b>Partición disjunta:</b> hasta <b>83 historias de entrenamiento</b> (<span class="code-inline">data</span>) frente a <b>1 historia reservada</b> (<span class="code-inline">wheretheressmoke</span>; <span class="code-inline">individual_repeats</span> con <i>M</i> = 10 o <i>M</i> = 5) más CV externa de 5 pliegues.</li>
+            </ul>
+          </div>
+
+          <div class="ed-col-rule" data-step-id="d6-b2">
+            <span class="ed-num">02 &middot; Integridad de TextGrids y anotación morfosintáctica</span>
+            <h3 class="ed-heading">Restauración uno a uno sin alterar tiempos</h3>
+            <ul class="ed-list">
+              <li><b>Conversión no destructiva:</b> verificación de niveles <span class="code-inline">word</span> y <span class="code-inline">phone</span>, y reparación derivada de <span class="code-inline">exorcism</span> y <span class="code-inline">legacy</span>.</li>
+              <li><b>Puntuación y mayúsculas:</b> modelo Transformer bidireccional <span class="code-inline">Horizon-Labs/multilingual-punctuation-truecase-base</span> en ventanas de 200 palabras (solape de 40).</li>
+              <li><b>Desambiguación contextual:</b> <span class="code-inline">en_core_web_trf</span> de <i>spaCy</i> recuperando unidades internas en contracciones mediante <span class="code-inline">char_span</span> expandido.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
